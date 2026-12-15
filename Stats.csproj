@@ -1,0 +1,51 @@
+<Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <ProjectGuid>{F031C2C4-807E-42CC-82D2-0E57448A7064}</ProjectGuid>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>Stats</AssemblyName>
+    <RootNamespace>Stats</RootNamespace>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <Configuration Condition="'$(Configuration)' == ''">Release</Configuration>
+    <PlatformTarget>x64</PlatformTarget>
+    <OutputPath>bin\$(Configuration)\</OutputPath>
+    <Optimize Condition="'$(Configuration)' == 'Release'">true</Optimize>
+    <DebugSymbols Condition="'$(Configuration)' == 'Debug'">true</DebugSymbols>
+    <ApplicationManifest>src\app.manifest</ApplicationManifest>
+    <ApplicationIcon>assets\Stats.ico</ApplicationIcon>
+    <CodePage>65001</CodePage>
+    <LangVersion>5</LangVersion>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <!-- Windows includes MSBuild 4 and the runtime assemblies even on machines without a developer pack. -->
+  <PropertyGroup Condition="'$(MSBuildToolsVersion)' == '4.0' And Exists('$(MSBuildToolsPath)\WPF\PresentationFramework.dll')">
+    <_TargetFrameworkDirectories>$(MSBuildToolsPath)</_TargetFrameworkDirectories>
+    <_FullFrameworkReferenceAssemblyPaths>$(MSBuildToolsPath)</_FullFrameworkReferenceAssemblyPaths>
+    <WinFXAssemblyDirectory>$(MSBuildToolsPath)\WPF</WinFXAssemblyDirectory>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Management" />
+    <Reference Include="UIAutomationClient" />
+    <Reference Include="UIAutomationTypes" />
+    <Reference Include="LibreHardwareMonitorLib">
+      <HintPath>obj\sensor-api\LibreHardwareMonitorLib.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <EmbeddedResource Include="obj\sensors\*.dll">
+      <LogicalName>Stats.Sensors.%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+    <Reference Include="System.Xaml" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="WindowsBase" />
+    <Reference Include="PresentationFramework" />
+    <Reference Include="PresentationCore" />
+    <Compile Include="src\**\*.cs" />
+    <Page Include="src\UI\*.xaml" />
+    <None Include="src\app.manifest" />
+    <None Include="assets\Stats.ico" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

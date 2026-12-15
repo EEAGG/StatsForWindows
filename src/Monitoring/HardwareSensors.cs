@@ -1,0 +1,196 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Management;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Security.Principal;
+using LibreHardwareMonitor.Hardware;
+
+namespace Stats.Monitoring
+{
+    // Register the resolver before the JIT touches any type in the optional sensor library.
+    internal static class SensorAssemblies
+    {
+        static SensorAssemblies()
+        {
+            var host = typeof(SensorAssemblies).Assembly;
+            AppDomain.CurrentDomain.AssemblyResolve += delegate(object sender, ResolveEventArgs args)
+            {
+                string resource = "Stats.Sensors." + new AssemblyName(args.Name).Name + ".dll";
+                using (var stream = host.GetManifestResourceStream(resource))
+                {
+                    if (stream == null) return null;
+                    using (var data = new MemoryStream()) { stream.CopyTo(data); return Assembly.Load(data.ToArray()); }
+                }
+            };
+        }
+        public static void Register() { }
+    }
+
+    // Only CPU temperatures are eligible, not ACPI thermal zones or the GPU on the same package.
+    internal static class CpuThermometer
+    {
+        internal static int Rank(string name)
+        {
+            string text = (name ?? "").ToLowerInvariant();
+            if (text.Contains("distance") || text.Contains("tjmax") || text.Contains("offset") || text.Contains("limit")) return 0;
+            if (text.Contains("tctl/tdie") || text.Contains("package")) return 5;
+            if (text.Contains("tdie") || text.Contains("tctl")) return 4;
+            if (text.Contains("core max") || text.Contains("cores max")) return 3;
+            if (text.Contains("core") || text.Contains("cpu") || text.Contains("ccd")) return 2;
+            return 0;
+        }
+        internal static void Consider(Reading sample, string name, double? value, ref int best)
+        {
+            int rank = Rank(name);
+            if (!(value > 1 && value <= 120) || rank == 0 || rank < best || (rank == best && sample.CpuTemperature >= value)) return;
+            sample.CpuTemperature = value;
+            sample.TemperatureSource = name;
+            best = rank;
+        }
+    }
+
+    internal sealed class HardwareSensors : IDisposable
+    {
+        BoardReader reader;
+        string status, wmiSource;
+        double nextProbe;
+        public HardwareSensors()
+        {
+            SensorAssemblies.Register();
+            try { reader = BoardReader.Open(out status); }
+            catch (Exception ex) { status = "硬件模块加载失败 · " + ex.GetBaseException().Message; }
+        }
+        public void Read(Reading sample, List<FanChannel> channels)
+        {
+            sample.HardwareStatus = status;
+            if (reader != null)
+            {
+                try { reader.Read(sample, channels); }
+                catch (Exception ex)
+                {
+                    sample.CpuTemperature = null;
+                    sample.HardwareStatus = "硬件读取失败 · " + ex.GetBaseException().Message;
+                }
+            }
+            if (!sample.CpuTemperature.HasValue && sample.Time >= nextProbe) ReadPublishedSensors(sample);
+            if (sample.CpuTemperature.HasValue) sample.HardwareStatus = sample.TemperatureSource;
+        }
+        // An existing Libre/Open Hardware Monitor instance can expose a read-only WMI feed
+        // to the unprivileged desktop app. Do not poll missing namespaces on every tick.
+        void ReadPublishedSensors(Reading sample)
+        {
+            foreach (string source in wmiSource == null ? new[] { "LibreHardwareMonitor", "OpenHardwareMonitor" } : new[] { wmiSource })
+            {
+                try
+                {
+                    int best = 0;
+                    using (var query = new ManagementObjectSearcher(@"root\" + source, "SELECT Name, Parent, Value FROM Sensor WHERE SensorType='Temperature'"))
+                    {
+                        query.Options.Timeout = TimeSpan.FromSeconds(1);
+                        using (var rows = query.Get())
+                            foreach (ManagementObject row in rows)
+                            using (row)
+                            {
+                                string parent = Convert.ToString(row["Parent"]).ToLowerInvariant();
+                                if (!parent.StartsWith("/amdcpu/") && !parent.StartsWith("/intelcpu/") && !parent.StartsWith("/cpu/")) continue;
+                                CpuThermometer.Consider(sample, Convert.ToString(row["Name"]), Convert.ToDouble(row["Value"]), ref best);
+                            }
+                    }
+                    if (sample.CpuTemperature.HasValue)
+                    {
+                        wmiSource = source;
+                        sample.TemperatureSource += " · " + source + " WMI";
+                        return;
+                    }
+                }
+                catch (Exception) { /* Optional namespace absent or inaccessible. */ }
+            }
+            wmiSource = null;
+            nextProbe = sample.Time + 60;
+        }
+        public void Dispose() { if (reader != null) reader.Dispose(); }
+    }
+
+    internal sealed class BoardReader : IDisposable
+    {
+        // LHM 0.9.6 writes the previous software value on switching modes, before
+        // writing the requested value. Seed it at full duty, never persist a mode.
+        sealed class SensorDefaults : ISettings
+        {
+            public bool Contains(string name) { return false; }
+            public void Remove(string name) { }
+            public void SetValue(string name, string value) { }
+            public string GetValue(string name, string value)
+            {
+                return name.EndsWith("/control/value", StringComparison.OrdinalIgnoreCase) ? "100" : value;
+            }
+        }
+        readonly Computer computer = new Computer(new SensorDefaults()) { IsCpuEnabled = true };
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public static BoardReader Open(out string status)
+        {
+            if (!LibreHardwareMonitor.PawnIo.PawnIo.IsInstalled)
+            {
+                status = "未检测到 PawnIO。安装后请重新启动 Stats。";
+                return null;
+            }
+            var board = new BoardReader();
+            try
+            {
+                board.computer.Open();
+                bool admin = new WindowsPrincipal(WindowsIdentity.GetCurrent()).IsInRole(WindowsBuiltInRole.Administrator);
+                status = admin ? "未读取到 CPU 温度。请检查驱动和处理器兼容性。" : "暂无温度读数。请尝试以管理员身份运行 Stats。";
+                try { board.computer.IsMotherboardEnabled = true; }
+                catch (Exception) { status = "无法读取主板控制器，请检查硬件和访问权限。"; }
+                return board;
+            }
+            catch { board.Dispose(); throw; }
+        }
+        public void Read(Reading sample, List<FanChannel> channels)
+        {
+            int best = 0;
+            var board = new List<FanChannel>();
+            foreach (var hardware in computer.Hardware) Collect(hardware, board, sample, ref best);
+            foreach (var channel in board) channel.Info.Temperature = sample.CpuTemperature;
+            channels.AddRange(board);
+        }
+        static void Collect(IHardware node, List<FanChannel> channels, Reading sample, ref int best)
+        {
+            node.Update();
+            foreach (ISensor sensor in node.Sensors)
+            {
+                if (node.HardwareType == HardwareType.Cpu && sensor.SensorType == SensorType.Temperature)
+                    CpuThermometer.Consider(sample, sensor.Name, sensor.Value, ref best);
+                if (node.HardwareType != HardwareType.SuperIO && node.HardwareType != HardwareType.EmbeddedController) continue;
+                if (sensor.SensorType == SensorType.Fan && sensor.Value >= 0)
+                {
+                    channels.Add(new FanChannel { Info = new FanSensor { Id = "rpm:" + sensor.Identifier,
+                        Hardware = node.Name, Name = sensor.Name, Rpm = sensor.Value } });
+                    continue;
+                }
+                var control = sensor.Control;
+                if (node.HardwareType != HardwareType.SuperIO || sensor.SensorType != SensorType.Control || control == null) continue;
+                string key = sensor.Name.ToLowerInvariant();
+                if ((!key.Contains("fan") && !key.Contains("pwm")) || key.Contains("pump") || key.Contains("aio")) continue;
+                int min = Math.Max(40, (int)Math.Ceiling(control.MinSoftwareValue));
+                int max = Math.Min(100, (int)Math.Floor(control.MaxSoftwareValue));
+                var info = new FanSensor { Id = "board:" + control.Identifier, Name = sensor.Name, Hardware = node.Name,
+                    Min = min, Max = max, CanControl = min <= max && sensor.Value >= 0 && sensor.Value <= 100,
+                    Percent = sensor.Value, ExternalManual = control.ControlMode == ControlMode.Software };
+                channels.Add(new FanChannel { Info = info, Set = p => control.SetSoftware(p), Reset = () =>
+                {
+                    // A failed hardware callback can leave LHM in Default internally, in
+                    // which case SetDefault would silently do nothing on a retry.
+                    if (control.ControlMode == ControlMode.Default)
+                        throw new InvalidOperationException("无法确认主板控制器已恢复。");
+                    control.SetDefault();
+                }});
+            }
+            foreach (var child in node.SubHardware) Collect(child, channels, sample, ref best);
+        }
+        public void Dispose() { try { computer.Close(); } catch (Exception) { } }
+    }
+}

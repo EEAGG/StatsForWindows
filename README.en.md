@@ -1,0 +1,104 @@
+# Stats for Windows
+
+[简体中文](README.md)　·　[繁體中文](README.zh-Hant.md)　·　[English](README.en.md)
+
+Track every GPU alongside CPU temperature, memory and network traffic on the Windows taskbar. Runs on Windows 10 and 11 x64 with .NET Framework 4.8.
+
+**[Download v1.7.0 portable](https://github.com/EEAGG/StatsForWindows/releases/download/v1.7.0/Stats-1.7.0-x64.zip)** · [Release notes and SHA-256](https://github.com/EEAGG/StatsForWindows/releases/tag/v1.7.0) · [Build from source](#build-from-source)
+
+![Light and dark taskbar layouts](docs/images/Taskbar.png)
+
+Extract the ZIP, run `Stats.exe`, right-click the tray icon and enable **Lite mode · Taskbar**. Open **Settings → Startup → Language** to choose English, Simplified Chinese, Traditional Chinese or System. Click **Restart** to apply. System uses English outside Chinese locales.
+
+## Open a card from the taskbar
+
+Hover for a precise reading, click for a popup or double-click to open details. Compare all GPUs in one table. The pinned chip represents integrated graphics and the expansion card represents a discrete GPU.
+
+| Processor | Multiple GPUs | Memory |
+| :---: | :---: | :---: |
+| ![Logical processors and top apps](docs/images/en/Cpu.png) | ![Compare three GPUs](docs/images/en/Gpu.png) | ![Memory and cache](docs/images/en/Memory.png) |
+| **Network** | **Disk** | **Cooling** |
+| ![Transfer rates](docs/images/en/Network.png) | ![Throughput and space](docs/images/en/Disk.png) | ![Temperatures and RPM](docs/images/en/Cooling.png) |
+
+## Dashboard and presets
+
+![Live dashboard](docs/images/en/Overview.png)
+
+<details>
+<summary>Hardware, taskbar controls and language selection</summary>
+
+![Hardware inventory](docs/images/en/Hardware.png)
+![GPU settings](docs/images/en/Settings.png)
+![Language selector](docs/images/en/Language.png)
+
+</details>
+
+### Six layouts for the same three GPUs
+
+![GPU presets](docs/images/en/GPU-Presets.png)
+
+### CPU presets in light and dark themes
+
+![Ten CPU presets](docs/images/CPU-Presets.png)
+
+These screenshots use simulated data. This independent C# and WPF project takes inspiration from [exelban/stats](https://github.com/exelban/stats).
+
+## Everyday controls
+
+| Action | How |
+| --- | --- |
+| Change modules | Open Settings → Taskbar. Toggle modules, move them with the arrows and choose a metric before selecting a preset. |
+| Show precise values | Choose On hover or Always where available. Preview styles with live or example data. |
+| Open the dashboard | Double-click the tray icon or run Stats again. A single click opens the combined overview. |
+| Compare devices | Click any GPU, then a row for details. Set primary changes the Stats overview, tray and widget only. |
+| Find busy apps | Sort Processes by CPU or memory and search by name or PID. CPU is normalized across all logical processors. Memory shows the private working set. |
+| Use the desktop widget | Right-click the tray icon and choose Show widget. Drag to move it or double-click for the main window. |
+| Pause | Press Ctrl + Space in the main window. Resuming leaves a gap in history and resets rate counters. |
+| Quit or upgrade | Choose Quit Stats from the tray before starting another version. Closing the main window normally hides it. |
+
+### Taskbar and tray
+
+Lite mode uses free space to the left of the notification area on the primary horizontal taskbar. If space runs out, Stats hides extra values, switches to compact readings, then keeps earlier modules visible. Open the tray for the rest. Stats retries when the layout changes.
+
+Settings → Tray & data controls the tray icon and the 1, 2 or 5 second sampling interval. Hidden or minimized Lite mode samples at most once every two seconds during normal use. Each module has its own display interval and history range. The clock and Bluetooth use separate update schedules.
+
+- **CPU and memory** offer usage, per-core peaks, heatmaps, frequency, temperature, committed memory and physical capacity. Choose up to 8 top processes per popup.
+- **GPU** supports side-by-side and primary-only layouts, per-card colors and visibility, dual readings and individual histories. A/B distinguish identical cards. NVIDIA preferences use the PCI address when available. Other identical adapters depend on enumeration order. The double ring shows load outside and dedicated VRAM usage inside.
+- **Network and disk** show both directions on a shared scale. Choose bytes or bits per second and direction order. Disk space can follow a volume. Throughput and active time are system-wide.
+- **Power, Bluetooth and calendar** show battery or power state, recorded device levels and local date or time. Bluetooth levels can be stale. Missing measurements appear as a dash.
+- **Overview** combines two gauges or two readings and opens the full module list.
+
+### Hardware and cooling
+
+Overview → Hardware lists the processor, board, BIOS, storage, graphics adapters and RAM modules. The reported MT/s value is a configured transfer rate. The system counters do not provide per-module occupancy or live bandwidth.
+
+Temperature markers change from blue to green at 50 °C, gold at 70 °C and red at 85 °C. These are visual reference points. Hardware limits vary.
+
+Direct CPU and board readings use [LibreHardwareMonitorLib](https://www.nuget.org/packages/LibreHardwareMonitorLib/0.9.6) and require the official signed [PawnIO driver](https://pawnio.eu/), installed separately. Restart Stats after installation. Some sensors require administrator rights. Stats also checks local WMI feeds from running LibreHardwareMonitor or OpenHardwareMonitor instances. External readings and identified pump RPM are read-only. Sensor support depends on the controller and driver.
+
+**Automatic cooling remains in control by default.** Verify the header before using Apply. Avoid pumps, unknown headers and channels managed by another tool. Manual fan control can cause overheating. It requires valid local temperatures and a supported Super I/O or NVIDIA NVML channel. The allowed range is the intersection of hardware limits and 40–100%.
+
+Stats requests automatic control after 10 minutes, at 85 °C CPU for board channels or 78 °C GPU for GPU channels, on lost readings, interruption, pause or normal exit. Hiding the window keeps monitoring active. Forced termination or driver failure can prevent recovery. Monitor RPM and temperature, use Reset before quitting and verify recovery. If recovery fails, stop heavy workloads and check cooling immediately.
+
+## Privacy and startup
+
+Readings stay in memory for up to about 15 minutes. Stats does not upload monitoring data or log process lists. Preferences live in `%LOCALAPPDATA%\StatsForWindows\preferences.ini`.
+
+Run at sign-in is optional and applies to the current Windows user. Toggle it off and on after moving the executable. To uninstall, turn it off, quit Stats and remove the extracted folder. Drivers are managed separately.
+
+Launch with `--tray` for the tray, `--lite` for the taskbar or `--show` to override the hidden-window preference on startup.
+
+## Build from source
+
+Use PowerShell on x64 Windows. The build uses the system .NET Framework compiler and MSBuild. It retrieves pinned NuGet packages, verifies SHA-256 and embeds runtime dependencies. See [components and licenses](licenses/Components.md).
+
+```powershell
+.\build.ps1
+.\build.ps1 -Test
+.\build.ps1 -Gallery
+.\build.ps1 -Test -Package -Versioned
+```
+
+The executable is written to `bin\Release\Stats.exe`. The versioned ZIP is in `dist`. Tests simulate fan control and do not send speed commands to hardware. Use `-Gallery` for synthetic screenshots in `obj\previews`. Only publish the demo images. The separate `-Preview` run may include personal process names or network details. For `-TaskbarTest`, quit Stats and leave free space on the visible primary taskbar.
+
+Translations are embedded from [Languages.tsv](src/Languages.tsv). Columns contain the Simplified Chinese source, Traditional Chinese and English. Preserve whitespace, including escaped trailing spaces and newlines.

@@ -19,7 +19,7 @@ namespace Stats.UI
         readonly Action<string> open;
         readonly List<Action<Reading>> updates = new List<Action<Reading>>();
         readonly List<Trend> charts = new List<Trend>();
-        readonly TextBlock status = Ui.Label("采集中", 12, "Muted");
+        readonly TextBlock status = Ui.Label(L.T("采集中"), 12, "Muted");
         readonly bool mini;
         readonly Glyph mark = Ui.Icon("Logo", "Canvas", 19);
         readonly Border badge;
@@ -45,11 +45,11 @@ namespace Stats.UI
             this.prefs = prefs;
             this.mini = mini;
             this.open = open;
-            Title = mini ? "Stats 悬浮窗" : "Stats 快捷面板";
+            Title = mini ? L.T("Stats 悬浮窗") : L.T("Stats 快捷面板");
             WindowStyle = WindowStyle.None;
             ResizeMode = ResizeMode.NoResize;
             ShowInTaskbar = false; Topmost = true;
-            Width = mini ? 496 : 352;
+            Width = mini ? 496 : L.Culture.Name == "en-US" ? 378 : 352;
             SizeToContent = SizeToContent.Height;
             AllowsTransparency = true;
             Background = Brushes.Transparent;
@@ -59,7 +59,7 @@ namespace Stats.UI
             TextOptions.SetTextFormattingMode(this, TextFormattingMode.Display);
             mark.StrokeThickness = 3.1;
             if (mini) badge = new Border { CornerRadius = new CornerRadius(7), Width = 26, Height = 26, Background = Ui.Color("Mint"), Child = mark };
-            pause = IconButton("Pause", "暂停采集", changePause);
+            pause = IconButton("Pause", L.T("暂停采集"), changePause);
             Panel = Ui.Panel(mini ? Mini() : CardShell(showMini));
             Panel.Padding = mini ? new Thickness(12, 8, 7, 8) : new Thickness(16, 12, 16, 13);
             Panel.BorderBrush = Ui.Color("Raised");
@@ -133,13 +133,13 @@ namespace Stats.UI
                 Ui.Stack(Ui.Label("GPU", 11, "Blue", true), Live(s => history.Gpu == null ? Display.Missing : Display.Percent(history.Gpu.Load)
                     + (history.Gpu.Temperature.HasValue ? "   " + history.Gpu.Temperature + "°" : ""), 15, "Text", true)), network);
             data.Background = Brushes.Transparent;
-            data.ToolTip = "拖动移动，双击打开主窗口";
+            data.ToolTip = L.T("拖动移动，双击打开主窗口");
             data.Cursor = Cursors.SizeAll;
             data.MouseLeftButtonDown += delegate(object sender, MouseButtonEventArgs e)
             {
                 if (!e.Handled && e.LeftButton == MouseButtonState.Pressed) DragMove();
             };
-            return Ui.Pair(data, IconButton("Close", "关闭悬浮窗", Hide));
+            return Ui.Pair(data, IconButton("Close", L.T("关闭悬浮窗"), Hide));
         }
         void Go(string page)
         {
@@ -151,10 +151,10 @@ namespace Stats.UI
         public void Update(bool paused)
         {
             this.paused = paused;
-            status.Text = paused ? "已暂停" : history.Latest == null ? "正在采样" : "实时";
+            status.Text = paused ? L.T("已暂停") : history.Latest == null ? L.T("正在采样") : L.T("实时");
             status.Foreground = Ui.Color(paused ? "Gold" : "Mint");
             ((Glyph)pause.Content).Kind = paused ? "Play" : "Pause";
-            pause.ToolTip = paused ? "继续采集" : "暂停采集";
+            pause.ToolTip = paused ? L.T("继续采集") : L.T("暂停采集");
             if (mini)
             {
                 mark.Kind = paused ? "Pause" : "Logo";

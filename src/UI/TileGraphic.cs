@@ -11,10 +11,12 @@ namespace Stats.UI
     internal sealed partial class TileGraphic
     {
         readonly DrawingContext dc;
-        readonly Brush accent, ink, track, secondary;
+        readonly Brush accent, ink, track, secondary, brand;
+        TaskbarTiles.Cell adapter;
         readonly double dpi;
-        internal TileGraphic(DrawingContext context, Brush primary, Brush text, Brush background, Brush other, double scale)
+        internal TileGraphic(DrawingContext context, Brush primary, Brush text, Brush background, Brush other, double scale, Brush brandInk = null)
         {
+            brand = brandInk ?? primary;
             dc = context; accent = primary; ink = text; track = background; secondary = other; dpi = scale;
         }
 
@@ -56,17 +58,53 @@ namespace Stats.UI
         {
             return new Pen(color, width) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
         }
-        int adapterNumber = -1;
+        // Shared 28 x 24 silhouette. Keep the PCI bracket and package pins visible in monochrome.
+        internal static void AdapterIcon(DrawingContext dc, TaskbarTiles.Cell card, Brush brush,
+            double left, double center, double width, double dpi, bool detail)
+        {
+            double scale = width / 28;
+            dc.PushTransform(new TranslateTransform(left, center - 12 * scale));
+            dc.PushTransform(new ScaleTransform(scale, scale));
+            var pen = Stroke(brush, Math.Max(1.6, 1.15 / scale));
+            if (card.Integrated == true)
+            {
+                dc.DrawRoundedRectangle(null, pen, new Rect(5, 3, 18, 18), 3, 3);
+                for (int i = -1; i <= 1; i++)
+                {
+                    double x = 14 + 5 * i, y = 12 + 5 * i;
+                    dc.DrawLine(pen, new Point(x, 0), new Point(x, 3));
+                    dc.DrawLine(pen, new Point(x, 21), new Point(x, 24));
+                    dc.DrawLine(pen, new Point(2, y), new Point(5, y));
+                    dc.DrawLine(pen, new Point(23, y), new Point(26, y));
+                }
+                if (width >= 20 && card.Vendor != 0) TaskbarTiles.DrawBrand(dc, card.Vendor, brush, 8.5, 6.5, 11);
+                else dc.DrawRoundedRectangle(brush, null, new Rect(9, 7, 10, 10), 1, 1);
+            }
+            else if (card.Integrated == false)
+            {
+                dc.DrawLine(pen, new Point(0, 1), new Point(3, 1));
+                dc.DrawLine(pen, new Point(3, 1), new Point(3, 23));
+                dc.DrawRoundedRectangle(null, pen, new Rect(3, 4, 24, 15), 2, 2);
+                dc.DrawRectangle(brush, null, new Rect(7, 20, 9, 2.5));
+                dc.DrawRectangle(brush, null, new Rect(18, 20, 3, 2.5));
+                if (width >= 23) Glyph.Draw(dc, "Cooling", brush, 2.5, new Rect(4, 5, 13, 13));
+                else dc.DrawEllipse(null, pen, new Point(10, 11.5), 3.6, 3.6);
+                if (detail && card.Badge.Length == 1)
+                    TaskbarTiles.Text(dc, card.Badge, 16, 11.5, 9, 11, brush, dpi, true);
+                else dc.DrawEllipse(null, pen, new Point(20, 11.5), 3.6, 3.6);
+            }
+            else TaskbarTiles.DrawBrand(dc, card.Vendor, brush, 3, 3, 22);
+            dc.Pop(); dc.Pop();
+        }
         void Symbol(string id, double x, double y, double side, Brush color)
         {
-            if (id == "Gpu" && adapterNumber >= 0)
+            if (id == "Gpu" && adapter != null)
             {
-                if (side >= 18)
-                {
-                    Glyph.Draw(dc, id, color, 2.3, new Rect(x - 9, y - 16, 18, 18));
-                    y += 8;
-                }
-                TaskbarTiles.Text(dc, (side >= 18 ? "" : "G") + adapterNumber, x - 9, y, 18, 11, color, dpi, true);
+                bool stacked = side >= 18 && adapter.Badge.Length > 0;
+                double w = stacked ? 22 : side >= 18 ? 24 : side;
+                AdapterIcon(dc, adapter, brand, x - w / 2, stacked ? y - 6 : y, w, dpi, false);
+                if (stacked)
+                    TaskbarTiles.Text(dc, adapter.Badge, x - 11, y + 10, 22, 11, color, dpi, true);
                 return;
             }
             Glyph.Draw(dc, id, color, side < 17 ? 2.45 : 2.05, new Rect(x - side / 2, y - side / 2, side, side));
@@ -74,13 +112,13 @@ namespace Stats.UI
         internal void Draw(TaskbarTiles.Cell c, TileReadout t, History history, int width)
         {
             double level = Measures.Clamp(t.Level ?? 0);
-            adapterNumber = c.Number;
+            adapter = c.Model == null ? null : c;
             switch (c.Style)
             {
                 case TileStyle.Graph: case TileStyle.Activity:
                     HistoryPlot(c, t, history, width); break;
                 case TileStyle.Device:
-                    if (adapterNumber >= 0) GpuBoard(t, level, width);
+                    if (adapter != null) GpuBoard(t, level, width);
                     else Device(c.Id, level);
                     break;
                 case TileStyle.GpuPair:
@@ -91,8 +129,8 @@ namespace Stats.UI
                 case TileStyle.GpuRings:
                     Sector(new Point(24, 19), 15, 3, level, accent, null);
                     Sector(new Point(24, 19), 10.5, 2.6, Measures.Clamp(t.Vram.Value), ink, null);
-                    if (adapterNumber >= 0) TaskbarTiles.Text(dc, adapterNumber.ToString(), 17, 19, 14, 11, ink, dpi, true);
-                    else Symbol("Gpu", 24, 19, 14, accent);
+                    Symbol("Gpu", 24, 19, 14, accent);
+                    RingBadge(24);
                     break;
                 case TileStyle.Heat: case TileStyle.Cores:
                     CoreMap(t.Cores, c.Style == TileStyle.Heat, c.Settings.CoreLimit, width); break;
@@ -146,6 +184,12 @@ namespace Stats.UI
         {
             Sector(new Point(x, 19), 13.5, 3.5, value, color, kernel);
             Symbol(id, x, 19, 17, ink);
+            if (id == "Gpu") RingBadge(x);
+        }
+        void RingBadge(double x)
+        {
+            if (adapter != null && adapter.Badge.Length > 0)
+                TaskbarTiles.Text(dc, adapter.Badge, x - 21, 6, 9, 10, brand, dpi, true);
         }
         void Dial(string id, double value)
         {
@@ -214,15 +258,11 @@ namespace Stats.UI
         }
         void GpuBoard(TileReadout t, double level, int width)
         {
-            // The index occupies the fan position. Text and fill share the same sample.
-            var outline = Stroke(accent, 1.5);
-            dc.DrawLine(outline, new Point(5, 5), new Point(5, 31));
-            dc.DrawRoundedRectangle(null, outline, new Rect(5, 7, width - 10, 22), 3, 3);
-            dc.DrawRectangle(accent, null, new Rect(12, 30, 16, 2));
-            dc.DrawEllipse(track, null, new Point(16, 18), 8, 8);
-            TaskbarTiles.Text(dc, adapterNumber.ToString(), 9, 17.5, 14, 11.5, accent, dpi, true);
-            TaskbarTiles.Text(dc, t.Value, 26, 14.5, width - 34, 12, ink, dpi, true);
-            Segments(27, 23, width - 36, 2.5, 1, level, 0);
+            bool extra = adapter.Badge.Length > 1 || (adapter.Integrated != false && adapter.Badge.Length > 0);
+            AdapterIcon(dc, adapter, brand, 2, extra ? 12 : 19, extra ? 23 : 28, dpi, true);
+            if (extra) TaskbarTiles.Text(dc, adapter.Badge, 1, 29, 27, 11, brand, dpi, true);
+            TaskbarTiles.Text(dc, t.Value, 31, 15, width - 34, 13, ink, dpi, true);
+            Segments(32, 25, width - 36, 3, 1, level, 0);
         }
         void Device(string id, double level)
         {

@@ -10,6 +10,8 @@
     <SolidColorBrush x:Key="Text" Color="#F0F3F7"/>
     <SolidColorBrush x:Key="Muted" Color="#ABB4C3"/>
     <SolidColorBrush x:Key="Subtle" Color="#8994A6"/>
+    <SolidColorBrush x:Key="GeForce" Color="#9CD94D"/>
+    <SolidColorBrush x:Key="Radeon" Color="#FF6464"/>
     <SolidColorBrush x:Key="Mint" Color="#52E1BD"/>
     <SolidColorBrush x:Key="MintBg" Color="#193430"/>
     <SolidColorBrush x:Key="Lavender" Color="#B09AFF"/>

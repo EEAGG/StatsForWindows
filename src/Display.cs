@@ -40,11 +40,11 @@ namespace Stats
         public static string Ghz(double? mhz) { return Number(mhz / 1000, "0.00", " GHz"); }
         public static string Uptime(TimeSpan value)
         {
-            return (value.Days > 0 ? value.Days + " 天 " : "") + value.ToString(@"hh\:mm\:ss");
+            return (value.Days > 0 ? value.Days + L.T(" 天 ") : "") + value.ToString(@"hh\:mm\:ss");
         }
         public static string PowerText(Reading reading)
         {
-            return reading.HasBattery ? Percent(reading.Charge) + (reading.Charging ? " · 充电中" : " · " + reading.Power) : reading.Power;
+            return reading.HasBattery ? Percent(reading.Charge) + (reading.Charging ? L.T(" · 充电中") : " · " + reading.Power) : reading.Power;
         }
     }
 }

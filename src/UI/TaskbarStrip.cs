@@ -173,7 +173,7 @@ namespace Stats.UI
             if (bar == IntPtr.Zero || !GetWindowRect(bar, out bounds) || !GetWindowRect(FindWindowEx(bar, IntPtr.Zero, "TrayNotifyWnd", null), out tray)
                 || bounds.Right - bounds.Left < bounds.Bottom - bounds.Top || tray.Left <= bounds.Left || tray.Left >= bounds.Right)
             {
-                Status = "等待可用的水平主任务栏，当前使用托盘图标。";
+                Status = L.T("等待可用的水平主任务栏，当前使用托盘图标。");
                 Detach(); layout.Update(IntPtr.Zero, 0, 0, 0, 0); return;
             }
             int buttonEdge = GetWindowRect(FindWindowEx(bar, IntPtr.Zero, "ReBarWindow32", null), out buttons) ? buttons.Right - bounds.Left : 0;
@@ -184,14 +184,14 @@ namespace Stats.UI
             if (layout.Update(bar, total, dpi, right, buttonEdge)) nextProbe = 0;
             if (Sampler.Now >= nextProbe) Probe(bar, bounds.Left, tray.Left);
             int taskEnd = layout.ButtonEnd;
-            if (taskEnd == 0) { Status = "正在检测任务栏空位，当前使用托盘图标。"; Detach(); return; }
+            if (taskEnd == 0) { Status = L.T("正在检测任务栏空位，当前使用托盘图标。"); Detach(); return; }
             double scale = dpi / 96.0;
             int height = Math.Min((int)Math.Round(38 * scale), bounds.Bottom - bounds.Top - 4);
             var nextTiles = new TaskbarTiles(prefs, (right - taskEnd) / scale - 18, history);
             int width = (int)Math.Round(nextTiles.Width * scale);
             if (width == 0 || height < 22)
             {
-                Status = "任务栏空间不足，已收至托盘。腾出位置后自动恢复。";
+                Status = L.T("任务栏空间不足，已收至托盘。腾出位置后自动恢复。");
                 Detach(); return;
             }
             var point = new Point(tray.Left - width - (int)(8 * scale), bounds.Top + (bounds.Bottom - bounds.Top - height) / 2);
@@ -229,14 +229,14 @@ namespace Stats.UI
                     position = point; size = nextSize;
                     if (!SetWindowPos(Handle, IntPtr.Zero, point.X, point.Y, width, height, 0x50))
                     {
-                        Detach(); Status = "系统未允许嵌入，当前使用托盘图标。"; return;
+                        Detach(); Status = L.T("系统未允许嵌入，当前使用托盘图标。"); return;
                     }
                     redraw = true;
                 }
-                if (redraw && !Present()) { Detach(); Status = "任务栏图层暂时不可用，正在重试。"; return; }
-                Status = nextTiles.Collapsed ? "任务栏空间有限，其他项目可从托盘查看。" : "已嵌入主任务栏右侧";
+                if (redraw && !Present()) { Detach(); Status = L.T("任务栏图层暂时不可用，正在重试。"); return; }
+                Status = nextTiles.Collapsed ? L.T("任务栏空间有限，其他项目可从托盘查看。") : L.T("已嵌入主任务栏右侧");
             }
-            catch (System.ComponentModel.Win32Exception) { Detach(); Status = "无法嵌入任务栏，当前使用托盘图标。"; }
+            catch (System.ComponentModel.Win32Exception) { Detach(); Status = L.T("无法嵌入任务栏，当前使用托盘图标。"); }
         }
         bool Present()
         {

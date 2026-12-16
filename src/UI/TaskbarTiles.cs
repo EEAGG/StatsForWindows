@@ -15,7 +15,9 @@ namespace Stats.UI
         internal sealed class Cell
         {
             internal string Id, Key;
-            internal string Adapter;
+            internal string Adapter, Model, Badge;
+            internal uint Vendor;
+            internal bool? Integrated;
             internal int Number = -1, More;
             internal string Target { get { return Adapter == null ? Id : Id + "/" + Adapter; } }
             internal Module Settings;
@@ -106,7 +108,7 @@ namespace Stats.UI
                 var first = group.First();
                 int extra = Column(first.Settings);
                 bool pin = first.Settings.WithValue && first.Settings.CanPin && first.Style == first.Settings.Style &&
-                    !(first.Number >= 0 && first.Style == TileStyle.Device) && available >= extra * group.Count();
+                    !(first.Id == "Gpu" && first.Style == TileStyle.Device) && available >= extra * group.Count();
                 foreach (var c in group)
                 {
                     if (pin) { c.WithValue = true; c.Width += extra; available -= extra; }
@@ -129,6 +131,11 @@ namespace Stats.UI
         static void BindCard(Cell cell, Reading sample, GraphicsCard gpu)
         {
             cell.Adapter = gpu.Id;
+            cell.Integrated = gpu.Integrated;
+            cell.Model = gpu.Integrated == true ? gpu.Model : gpu.Label(sample, true);
+            cell.Vendor = gpu.Vendor;
+            cell.Badge = gpu.Badge(sample);
+            if (cell.Badge == "i" || cell.Badge == "d") cell.Badge = "";
             int index = sample.Gpus.IndexOf(gpu);
             if (sample.Gpus.Count > 1) cell.Number = index;
             cell.Settings.Accent = cell.Settings.Cards.ColorFor(gpu, index, cell.Settings.Tint);
@@ -145,7 +152,7 @@ namespace Stats.UI
         }
         static int Preferred(Module m, TileStyle style, int number = -1)
         {
-            if (number >= 0 && style == TileStyle.Device) return m.Precise ? 76 : 62;
+            if (m.Id == "Gpu" && style == TileStyle.Device) return m.Precise ? 76 : 62;
             if (style == TileStyle.Compact) return Column(m);
             if (style == TileStyle.Value) return Column(m) + 23;
             return TileGraphic.Width(m, style);
@@ -159,7 +166,7 @@ namespace Stats.UI
         internal bool Matches(TaskbarTiles other)
         {
             return other != null && Monochrome == other.Monochrome && Cells.Count == other.Cells.Count && Width == other.Width &&
-                Cells.Zip(other.Cells, (a, b) => a.Key == b.Key && a.Adapter == b.Adapter && a.Number == b.Number && a.More == b.More &&
+                Cells.Zip(other.Cells, (a, b) => a.Key == b.Key && a.Integrated == b.Integrated && a.Badge == b.Badge && a.Model == b.Model && a.Vendor == b.Vendor && a.Adapter == b.Adapter && a.Number == b.Number && a.More == b.More &&
                     a.Width == b.Width && a.Style == b.Style && a.WithValue == b.WithValue).All(same => same);
         }
         internal static Brush Tint(string key, bool light)
@@ -182,8 +189,8 @@ namespace Stats.UI
         {
             var visual = new DrawingVisual();
             var dpi = width / (double)Width;
-            var ink = light ? Brushes.Black : Brushes.WhiteSmoke;
-            var track = new SolidColorBrush(Color.FromArgb(52, ink.Color.R, ink.Color.G, ink.Color.B));
+            var foreground = light ? Brushes.Black : Brushes.WhiteSmoke;
+            var track = new SolidColorBrush(Color.FromArgb(52, foreground.Color.R, foreground.Color.G, foreground.Color.B));
             var now = DateTime.Now;
             using (var dc = visual.RenderOpen())
             {
@@ -193,12 +200,26 @@ namespace Stats.UI
                 dc.DrawRectangle(HitSurface, null, new Rect(0, 0, Width, 38));
                 foreach (var c in Cells)
                 {
+                    Brush ink = foreground;
                     var accent = paused ? Tint("Gold", light) : Monochrome ? ink : Tint(c.Settings.Tint, light);
                     dc.PushTransform(new TranslateTransform(c.Left, 0));
                     if (hovered == c.Target) dc.DrawRoundedRectangle(accent, null, new Rect(c.Width / 2.0 - 8, 36, 16, 2), 1, 1);
-                    var secondary = Monochrome ? new SolidColorBrush(Color.FromArgb(158, ink.Color.R, ink.Color.G, ink.Color.B))
+                    var secondary = Monochrome ? new SolidColorBrush(Color.FromArgb(158, foreground.Color.R, foreground.Color.G, foreground.Color.B))
                         : Tint(c.Settings.Tint == "Coral" ? "Blue" : "Coral", light);
-                    DrawCell(dc, c, h, now, paused, hovered == c.Target, accent, ink, track, secondary, dpi);
+                    var reading = c.Current(h, now);
+                    Brush brand = Monochrome ? ink : light && c.Vendor == 0x10de ? Tint("GeForce", true) : Ui.BrandInk(c.Vendor);
+                    if (!paused && !Monochrome && reading.Degrees.HasValue)
+                    {
+                        var heat = Tint(Ui.HeatKey(reading.Degrees), light);
+                        if (reading.Field == Metric.CpuTemperature || reading.Field == Metric.GpuTemperature) accent = ink = heat;
+                        else dc.DrawRoundedRectangle(heat, null, new Rect(c.Width - 9, 1, 6, 2.5), 1, 1);
+                    }
+                    if (!paused && c.Model != null && (hovered == c.Target || c.Style == TileStyle.Compact || c.Style == TileStyle.Value || !TileGraphic.Available(c.Style, reading)))
+                        Identity(dc, c, reading, accent, ink, dpi, brand, hovered == c.Target);
+                    else
+                    {
+                        DrawCell(dc, c, reading, h, paused, hovered == c.Target, accent, ink, track, secondary, dpi, brand);
+                    }
                     dc.Pop();
                 }
                 dc.Pop();
@@ -207,20 +228,37 @@ namespace Stats.UI
             bitmap.Render(visual);
             return bitmap;
         }
-        static void DrawCell(DrawingContext dc, Cell c, History h, DateTime now, bool paused, bool hovered,
-            Brush accent, Brush ink, Brush track, Brush secondary, double dpi)
+        internal static void DrawBrand(DrawingContext dc, uint vendor, Brush brand, double x, double y, double size)
         {
-            var t = c.Current(h, now);
+            var mark = Ui.Mark(vendor);
+            var bounds = mark.Bounds;
+            double scale = size / bounds.Width;
+            dc.PushTransform(new TranslateTransform(x - bounds.X * scale, y - bounds.Y * scale));
+            dc.PushTransform(new ScaleTransform(scale, scale));
+            dc.DrawGeometry(brand, null, mark);
+            dc.Pop(); dc.Pop();
+        }
+        static void Identity(DrawingContext dc, Cell c, TileReadout t, Brush accent, Brush ink, double dpi, Brush brand, bool hover)
+        {
+            string tag = hover ? c.Model : c.Badge;
+            if (!hover && c.Width >= 60 && c.Model.Length <= 8) tag = c.Model;
+            if (c.More > 0) tag = (hover ? c.Badge : tag) + " +" + c.More;
+            double icon = tag.Length == 0 ? 19 : 16;
+            double start = Math.Max(2, (c.Width - icon - (tag.Length == 0 ? 0 : 3 + tag.Length * 6.5)) / 2);
+            TileGraphic.AdapterIcon(dc, c, brand, start, 10, icon, dpi, false);
+            if (tag.Length > 0) Text(dc, tag, start + icon + 2, 10, c.Width - start - icon - 4, 11, accent, dpi);
+            string value = (t.Title == "VRAM" ? "M " : "") + t.Value;
+            if (hover && c.Width >= 60 && (c.Style == TileStyle.GpuPair || c.Style == TileStyle.Device)) value += "  " + t.ExtraValue;
+            else if (hover && c.Style == TileStyle.GpuRings) value += "  M " + Display.Percent(t.Vram);
+            Text(dc, value, 2, 26, c.Width - 4, 13, ink, dpi, true);
+        }
+        static void DrawCell(DrawingContext dc, Cell c, TileReadout t, History h, bool paused, bool hovered,
+            Brush accent, Brush ink, Brush track, Brush secondary, double dpi, Brush brand)
+        {
             if (paused && c.Id != "Clock")
             {
                 Glyph.Draw(dc, "Pause", accent, 3, new Rect(c.Width / 2.0 - 8, 3, 16, 16));
-                Text(dc, c.Number < 0 ? c.Settings.Name : "G" + c.Number, 3, 26, c.Width - 6, 11, accent, dpi, true);
-                return;
-            }
-            if (c.Number >= 0 && c.Style == TileStyle.Device && hovered)
-            {
-                Text(dc, (t.Title == "VRAM" ? "M" : "G") + c.Number + "  " + t.Value, 3, 10, c.Width - 6, 12, accent, dpi, true);
-                Text(dc, t.ExtraValue, 3, 26, c.Width - 6, 12, ink, dpi, true);
+                Text(dc, c.Model ?? c.Settings.Name, 3, 26, c.Width - 6, 11, accent, dpi, true);
                 return;
             }
             // Hover swaps content in place. It never moves a neighbour or changes
@@ -233,7 +271,7 @@ namespace Stats.UI
             }
             int width = c.Width - (c.WithValue ? Column(c.Settings) : 0);
             bool values = c.Style == TileStyle.GpuRings && hovered && !c.WithValue;
-            if (!values) new TileGraphic(dc, accent, ink, track, secondary, dpi).Draw(c, t, h, width);
+            if (!values) new TileGraphic(dc, accent, ink, track, secondary, dpi, brand).Draw(c, t, h, width);
             if (c.Style == TileStyle.GpuRings && (values || c.WithValue))
             {
                 int left = values ? 0 : width, room = c.Width - left;
@@ -246,23 +284,6 @@ namespace Stats.UI
         static void Readout(DrawingContext dc, Cell c, TileReadout t, int left, int width, Brush accent, Brush ink,
             double dpi, bool label, bool beside = false)
         {
-            if (c.Number >= 0 && !beside)
-            {
-                string tag = (t.Title == "VRAM" ? "M" : "G") + c.Number;
-                if (c.More > 0) tag += " +" + c.More;
-                if (!label && width >= 60)
-                {
-                    Glyph.Draw(dc, "Gpu", accent, 2.2, new Rect(left + 4, 3, 18, 18));
-                    Text(dc, tag, left + 2, 27, 22, 11, accent, dpi, true);
-                    Text(dc, t.Value, left + 24, 19, width - 28, 14, ink, dpi, true);
-                }
-                else
-                {
-                    Text(dc, tag, left + 3, 10, width - 6, 11, accent, dpi, true);
-                    Text(dc, t.Value, left + 3, 26, width - 6, 13, ink, dpi, true);
-                }
-                return;
-            }
             bool symbol = !label && !beside && !(c.Id == "Clock" && width <= Column(c.Settings));
             bool wide = symbol && width >= Column(c.Settings) + 18;
             if (wide)

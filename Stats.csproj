@@ -42,6 +42,9 @@
     <Reference Include="WindowsBase" />
     <Reference Include="PresentationFramework" />
     <Reference Include="PresentationCore" />
+    <EmbeddedResource Include="src\Languages.tsv">
+      <LogicalName>Stats.Languages.tsv</LogicalName>
+    </EmbeddedResource>
     <Compile Include="src\**\*.cs" />
     <Page Include="src\UI\*.xaml" />
     <None Include="src\app.manifest" />

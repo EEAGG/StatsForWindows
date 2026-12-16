@@ -18,12 +18,25 @@ namespace Stats
         [STAThread]
         static void Main(string[] args)
         {
+            bool sensors = args.Contains("--sensors");
+            bool restart = args.Contains("--restart");
+            if ((sensors || restart) && args.Length == 2)
+            {
+                int pid;
+                if (int.TryParse(args[1], out pid) && pid > 0)
+                {
+                    try { using (var previous = System.Diagnostics.Process.GetProcessById(pid)) previous.WaitForExit(15000); }
+                    catch (ArgumentException) { }
+                    catch (System.ComponentModel.Win32Exception) { }
+                }
+            }
             bool first;
             using (var activate = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\StatsForWindows.F031C2C4.Show", out first))
             {
                 if (!first) { activate.Set(); return; }
-                var app = CreateApp();
                 var prefs = Preferences.Read(Preferences.FileName);
+                L.Use(prefs.Language);
+                var app = CreateApp();
                 if (args.Contains("--lite")) prefs.Lite = true;
                 using (var session = new Session(app, prefs))
                 {
@@ -34,6 +47,8 @@ namespace Stats
                     try
                     {
                         session.Start(args.Contains("--tray") || ((prefs.StartHidden || args.Contains("--lite")) && !args.Contains("--show")));
+                        if (sensors) session.Open("Cooling");
+                        if (restart) session.Open("Settings");
                         app.Run();
                     }
                     finally { listener.Unregister(null); }
@@ -77,7 +92,7 @@ namespace Stats
             loop.FanMessage += message =>
             {
                 main.SetFanMessage(message);
-                if (message.Contains("恢复失败")) tray.Warn(message);
+                if (message.Contains(L.T("恢复失败"))) tray.Warn(message);
             };
             main.OptionsChanged += OnPreferences;
             main.PauseChanged += OnPreferences;
@@ -89,8 +104,23 @@ namespace Stats
             panel.GpuDetails += OpenAdapter;
             main.MiniRequested += ToggleMini;
             main.PreviewRequested += id => panel.ShowCard(id, main.Paused);
-            mini.IsVisibleChanged += delegate { main.MiniMode.ToolTip = mini.IsVisible ? "隐藏悬浮窗" : "打开悬浮监控窗"; };
+            mini.IsVisibleChanged += delegate { main.MiniMode.ToolTip = mini.IsVisible ? L.T("隐藏悬浮窗") : L.T("打开悬浮监控窗"); };
             main.QuitRequested += Exit;
+            main.RestartRequested += delegate(bool elevated)
+            {
+                if (loop.FanMayBeManual) { MessageBox.Show(main, L.T("请先将手动调速通道恢复自动控制，再重启检测。"), "Stats"); return; }
+                try
+                {
+                    using (var current = System.Diagnostics.Process.GetCurrentProcess())
+                    using (var child = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(
+                        System.Reflection.Assembly.GetExecutingAssembly().Location, (elevated ? "--sensors " : "--restart ") + current.Id)
+                        { Verb = elevated ? "runas" : "", UseShellExecute = true }))
+                    {
+                        if (child != null) Exit();
+                    }
+                }
+                catch (System.ComponentModel.Win32Exception) { MessageBox.Show(main, elevated ? L.T("未完成管理员授权，继续以当前权限监控。") : L.T("无法重新启动，请手动退出并重新打开 Stats。"), "Stats"); }
+            };
             app.SessionEnding += delegate { exiting = main.Exiting = panel.Exiting = mini.Exiting = true; };
         }
         public void Start(bool hidden)
@@ -150,8 +180,8 @@ namespace Stats
             exiting = true;
             loop.Dispose(); strip.Dispose(); tray.Dispose();
             if (userExit && loop.FanMayBeManual)
-                System.Windows.Forms.MessageBox.Show("退出时无法确认风扇已恢复自动控制。请立即检查风扇及温度，必要时重启电脑。",
-                    "Stats · 风扇控制", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Warning);
+                System.Windows.Forms.MessageBox.Show(L.T("退出时无法确认风扇已恢复自动控制。请立即检查风扇及温度，必要时重启电脑。"),
+                    L.T("Stats · 风扇控制"), System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Warning);
         }
     }
 }

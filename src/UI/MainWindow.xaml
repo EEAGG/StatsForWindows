@@ -24,20 +24,20 @@
                             <TextBlock x:Name="Uptime" Style="{StaticResource Caption}" Margin="0,5,0,0"/>
                         </StackPanel>
                         <Border Background="{StaticResource Edge}" Height="1" Margin="7,0,7,10"/>
-                        <RadioButton GroupName="Nav" Style="{StaticResource Navigation}" x:Name="SettingsNav" Tag="Settings" Content="设置"/>
+                        <RadioButton GroupName="Nav" Style="{StaticResource Navigation}" x:Name="SettingsNav" Tag="Settings" Content="{ui:Translate '设置'}"/>
                     </StackPanel>
                     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <StackPanel x:Name="Nav">
-                            <RadioButton GroupName="Nav" Style="{StaticResource Navigation}" Tag="Overview" Content="系统概览"/>
-                            <RadioButton GroupName="Nav" Style="{StaticResource Navigation}" Tag="Processes" Content="进程排行"/>
-                            <TextBlock Style="{StaticResource Caption}" Text="硬件与资源" Margin="14,26,0,8"/>
-                            <RadioButton GroupName="Nav" Style="{StaticResource Navigation}" Tag="Cpu" Content="处理器"/>
-                            <RadioButton GroupName="Nav" Style="{StaticResource Navigation}" Tag="Cooling" Content="温度与风扇"/>
-                            <RadioButton GroupName="Nav" Style="{StaticResource Navigation}" Tag="Memory" Content="内存"/>
-                            <RadioButton GroupName="Nav" Style="{StaticResource Navigation}" Tag="Gpu" Content="显卡"/>
-                            <RadioButton GroupName="Nav" Style="{StaticResource Navigation}" Tag="Disk" Content="磁盘"/>
-                            <RadioButton GroupName="Nav" Style="{StaticResource Navigation}" Tag="Network" Content="网络"/>
-                            <RadioButton GroupName="Nav" Style="{StaticResource Navigation}" Tag="Power" Content="电源与电池"/>
+                            <RadioButton GroupName="Nav" Style="{StaticResource Navigation}" Tag="Overview" Content="{ui:Translate '系统概览'}"/>
+                            <RadioButton GroupName="Nav" Style="{StaticResource Navigation}" Tag="Processes" Content="{ui:Translate '进程排行'}"/>
+                            <TextBlock Style="{StaticResource Caption}" Text="{ui:Translate '硬件与资源'}" Margin="14,26,0,8"/>
+                            <RadioButton GroupName="Nav" Style="{StaticResource Navigation}" Tag="Cpu" Content="{ui:Translate '处理器'}"/>
+                            <RadioButton GroupName="Nav" Style="{StaticResource Navigation}" Tag="Cooling" Content="{ui:Translate '温度与风扇'}"/>
+                            <RadioButton GroupName="Nav" Style="{StaticResource Navigation}" Tag="Memory" Content="{ui:Translate '内存'}"/>
+                            <RadioButton GroupName="Nav" Style="{StaticResource Navigation}" Tag="Gpu" Content="{ui:Translate '显卡'}"/>
+                            <RadioButton GroupName="Nav" Style="{StaticResource Navigation}" Tag="Disk" Content="{ui:Translate '磁盘'}"/>
+                            <RadioButton GroupName="Nav" Style="{StaticResource Navigation}" Tag="Network" Content="{ui:Translate '网络'}"/>
+                            <RadioButton GroupName="Nav" Style="{StaticResource Navigation}" Tag="Power" Content="{ui:Translate '电源与电池'}"/>
                         </StackPanel>
                     </ScrollViewer>
                 </DockPanel>
@@ -46,34 +46,34 @@
                 <Grid.RowDefinitions><RowDefinition Height="44"/><RowDefinition Height="65"/><RowDefinition/></Grid.RowDefinitions>
                 <Grid Background="Transparent" MouseLeftButtonDown="DragTitle">
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,3,8,0">
-                        <Button x:Name="MiniMode" Style="{StaticResource IconButton}" ToolTip="打开悬浮监控窗" Click="ShowMini"><ui:Glyph Kind="Monitor" Width="16" Height="16"/></Button>
-                        <Button x:Name="PinWindow" Style="{StaticResource IconButton}" ToolTip="窗口置顶" Click="TogglePin"><ui:Glyph Kind="Pin" Width="16" Height="16"/></Button>
+                        <Button x:Name="MiniMode" Style="{StaticResource IconButton}" ToolTip="{ui:Translate '打开悬浮监控窗'}" Click="ShowMini"><ui:Glyph Kind="Monitor" Width="16" Height="16"/></Button>
+                        <Button x:Name="PinWindow" Style="{StaticResource IconButton}" ToolTip="{ui:Translate '窗口置顶'}" Click="TogglePin"><ui:Glyph Kind="Pin" Width="16" Height="16"/></Button>
                         <Border Width="1" Background="{StaticResource Edge}" Height="15" Margin="9,0"/>
-                        <Button Style="{StaticResource IconButton}" Width="38" ToolTip="最小化" Click="Minimize"><ui:Glyph Kind="Minimize" Width="16" Height="16"/></Button>
-                        <Button Style="{StaticResource IconButton}" Width="38" ToolTip="最大化 / 还原" Click="Maximize"><ui:Glyph x:Name="MaxIcon" Kind="Maximize" StrokeThickness="1.5" Width="15" Height="15"/></Button>
-                        <Button x:Name="CloseButton" Style="{StaticResource IconButton}" Width="38" ToolTip="隐藏到系统托盘" Click="CloseWindow"><ui:Glyph Kind="Close" Width="17" Height="17"/></Button>
+                        <Button Style="{StaticResource IconButton}" Width="38" ToolTip="{ui:Translate '最小化'}" Click="Minimize"><ui:Glyph Kind="Minimize" Width="16" Height="16"/></Button>
+                        <Button Style="{StaticResource IconButton}" Width="38" ToolTip="{ui:Translate '最大化 / 还原'}" Click="Maximize"><ui:Glyph x:Name="MaxIcon" Kind="Maximize" StrokeThickness="1.5" Width="15" Height="15"/></Button>
+                        <Button x:Name="CloseButton" Style="{StaticResource IconButton}" Width="38" ToolTip="{ui:Translate '隐藏到系统托盘'}" Click="CloseWindow"><ui:Glyph Kind="Close" Width="17" Height="17"/></Button>
                     </StackPanel>
                 </Grid>
                 <DockPanel Grid.Row="1" Margin="25,0,25,17">
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button x:Name="ModuleOptions" Style="{StaticResource IconButton}" ToolTip="设置任务栏读数与弹出卡片" AutomationProperties.Name="设置任务栏读数与弹出卡片" Margin="0,0,7,0" Click="OpenModuleOptions">
+                        <Button x:Name="ModuleOptions" Style="{StaticResource IconButton}" ToolTip="{ui:Translate '设置任务栏读数与弹出卡片'}" AutomationProperties.Name="{ui:Translate '设置任务栏读数与弹出卡片'}" Margin="0,0,7,0" Click="OpenModuleOptions">
                             <ui:Glyph Kind="Settings" Width="18" Height="18"/>
                         </Button>
                         <Border x:Name="RangeBox" Style="{StaticResource Segments}" Margin="0,0,10,0">
                             <StackPanel Orientation="Horizontal" x:Name="RangeOptions">
-                                <RadioButton GroupName="Range" Style="{StaticResource Segment}" Content="1 分钟" Tag="60"/>
-                                <RadioButton GroupName="Range" Style="{StaticResource Segment}" Content="5 分钟" Tag="300"/>
-                                <RadioButton GroupName="Range" Style="{StaticResource Segment}" Content="15 分钟" Tag="900"/>
+                                <RadioButton GroupName="Range" Style="{StaticResource Segment}" Content="{ui:Translate '1 分钟'}" Tag="60"/>
+                                <RadioButton GroupName="Range" Style="{StaticResource Segment}" Content="{ui:Translate '5 分钟'}" Tag="300"/>
+                                <RadioButton GroupName="Range" Style="{StaticResource Segment}" Content="{ui:Translate '15 分钟'}" Tag="900"/>
                             </StackPanel>
                         </Border>
-                        <Button x:Name="PauseButton" Style="{StaticResource Action}" Width="36" Height="34" Padding="0" ToolTip="暂停采集" Click="TogglePause">
+                        <Button x:Name="PauseButton" Style="{StaticResource Action}" Width="36" Height="34" Padding="0" ToolTip="{ui:Translate '暂停采集'}" Click="TogglePause">
                             <ui:Glyph Kind="Pause" StrokeThickness="2.6" Width="16" Height="16" x:Name="PauseIcon"/>
                         </Button>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal">
                         <TextBlock x:Name="Heading" FontSize="24" FontWeight="SemiBold"/>
                         <Ellipse x:Name="StatusDot" Width="7" Height="7" Margin="16,3,7,0" Fill="{StaticResource Mint}"/>
-                        <TextBlock x:Name="StatusText" Text="正在采样" Style="{StaticResource MutedText}" Margin="0,2,0,0"/>
+                        <TextBlock x:Name="StatusText" Text="{ui:Translate '正在采样'}" Style="{StaticResource MutedText}" Margin="0,2,0,0"/>
                     </StackPanel>
                 </DockPanel>
                 <ScrollViewer Grid.Row="2" x:Name="Scroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">

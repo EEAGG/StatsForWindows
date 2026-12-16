@@ -15,7 +15,7 @@ namespace Stats.UI
         internal DateTime Clock;
         internal double Time;
         internal string Card, ExtraValue;
-        internal double? Vram;
+        internal double? Vram, Degrees;
         internal double?[] Cores;
         internal bool Paired { get { return SecondTitle != null; } }
 
@@ -115,11 +115,11 @@ namespace Stats.UI
                 case "Power":
                     if (data == "Watts") { t.Title = "GPU"; t.Field = Metric.Watts; }
                     else if (s.HasBattery && data == "Charge") { t.Title = s.Charging ? "BAT +" : "BAT"; t.Field = Metric.Charge; }
-                    else { t.Title = "PWR"; t.Value = s.Power == "交流电源" ? "AC" : s.Power == "电池供电" ? "BAT" : Display.Missing; }
+                    else { t.Title = "PWR"; t.Value = s.Power == L.T("交流电源") ? "AC" : s.Power == L.T("电池供电") ? "BAT" : Display.Missing; }
                     break;
                 case "Clock":
                     t.Title = data == "Date" ? now.ToString("MM/dd", CultureInfo.InvariantCulture) : data == "Weekday" ?
-                        now.ToString("ddd", CultureInfo.GetCultureInfo("zh-CN")) : "";
+                        now.ToString("ddd", L.Culture) : "";
                     t.Value = now.ToString(m.Seconds ? "HH:mm:ss" : "HH:mm", CultureInfo.InvariantCulture);
                     break;
                 case "Bluetooth":
@@ -137,6 +137,8 @@ namespace Stats.UI
                 else if (t.Field == Metric.CpuTemperature || t.Field == Metric.GpuTemperature) t.Value = Display.Number(value, number, "°C");
                 else { t.Level = value; t.Value = Display.Percent(value, m.Precise); }
             }
+            if (m.Id == "Cpu" || t.Field == Metric.CpuTemperature) t.Degrees = s.CpuTemperature;
+            else if ((m.Id == "Gpu" || t.Field == Metric.GpuTemperature) && gpu != null) t.Degrees = gpu.Temperature;
             return t;
         }
     }

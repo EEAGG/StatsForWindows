@@ -75,7 +75,7 @@ namespace Stats
                 if (e.Key == Key.Escape && !(Keyboard.FocusedElement is TextBox)) Hide();
                 if (e.Key == Key.Space && Keyboard.Modifiers == ModifierKeys.Control) { TogglePaused(); e.Handled = true; }
             };
-            CloseButton.ToolTip = prefs.ToTray ? "隐藏到系统托盘" : "退出 Stats";
+            CloseButton.ToolTip = prefs.ToTray ? L.T("隐藏到系统托盘") : L.T("退出 Stats");
             Navigate("Overview");
         }
 
@@ -98,7 +98,7 @@ namespace Stats
             FrameworkElement body;
             switch (page)
             {
-                case "Overview": body = OverviewPage(); break;
+                case "Overview": body = OverviewWithHardware(); break;
                 case "Cpu": body = CpuPage(); break;
                 case "Cooling": body = CoolingPage(); break;
                 case "Memory": body = MemoryPage(); break;
@@ -109,6 +109,7 @@ namespace Stats
                 case "Settings": body = SettingsPage(); break;
                 default: body = Processes(int.MaxValue, byMemory, false); byMemory = false; break;
             }
+            if (Page == "Overview" || Page == "Memory") displayedGpu = HardwareKey(history.Latest);
             Body.Content = body;
             ReportDemand();
             AdaptHeight();
@@ -120,40 +121,45 @@ namespace Stats
             SystemInfo.Visibility = Root.ActualHeight < 683 ? Visibility.Collapsed : Visibility.Visible;
             if (Page == "Processes" && Body.Content != null) ((FrameworkElement)Body.Content).Height = Math.Max(330, Root.ActualHeight - 134);
         }
+        static string HardwareKey(Reading s)
+        {
+            return s == null ? null : (s.Profile == null ? "" : "profile") + ":" + string.Join(",", s.Gpus.Select(g => g.Key + "/" + g.Id));
+        }
         internal void Refresh()
         {
             Reading sample = history.Latest;
             if (sample == null)
             {
-                StatusText.Text = Paused ? "已暂停" : "正在采样";
+                StatusText.Text = Paused ? L.T("已暂停") : L.T("正在采样");
                 StatusDot.Fill = Ui.Color(Paused ? "Gold" : "Mint");
                 return;
             }
+            if ((Page == "Overview" || Page == "Memory") && displayedGpu != HardwareKey(sample)) { ShowPage(Page); return; }
             if (Page == "Gpu" && displayedGpu != string.Join(",", sample.Gpus.Select(g => g.Id))) { ShowPage(Page); return; }
             if (Page == "Settings" && RefreshSources(sample)) return;
             if (Page == "Power" && sample.HasBattery != (RangeBox.Visibility == Visibility.Visible)) { ShowPage(Page); return; }
-            Uptime.Text = "已运行 " + Display.Uptime(sample.Uptime);
-            StatusText.Text = Paused ? "已暂停" : "实时监控";
+            Uptime.Text = L.T("已运行 ") + Display.Uptime(sample.Uptime);
+            StatusText.Text = Paused ? L.T("已暂停") : L.T("实时监控");
             StatusDot.Fill = Ui.Color(Paused ? "Gold" : "Mint");
-            StatusText.ToolTip = "上次采集 " + sample.LocalTime.ToString("HH:mm:ss") + "  ·  间隔 " + prefs.Interval + " 秒";
+            StatusText.ToolTip = L.T("上次采集 ") + sample.LocalTime.ToString("HH:mm:ss") + L.T("  ·  间隔 ") + prefs.Interval + L.T(" 秒");
             foreach (var update in updates) update(sample);
             foreach (var chart in charts) chart.InvalidateVisual();
         }
         internal void Error(string reason)
         {
-            StatusDot.Fill = Ui.Color("Coral"); StatusText.Text = "采集失败，正在重试"; StatusText.ToolTip = reason;
+            StatusDot.Fill = Ui.Color("Coral"); StatusText.Text = L.T("采集失败，正在重试"); StatusText.ToolTip = reason;
         }
         internal void Save()
         {
             try { prefs.Save(settingsPath); }
-            catch (Exception ex) { MessageBox.Show(this, "无法保存设置：" + ex.Message, "Stats"); }
+            catch (Exception ex) { MessageBox.Show(this, L.T("无法保存设置：") + ex.Message, "Stats"); }
             if (OptionsChanged != null) OptionsChanged();
         }
         internal void TogglePaused()
         {
             Paused = !Paused;
             PauseIcon.Kind = Paused ? "Play" : "Pause";
-            PauseButton.ToolTip = Paused ? "继续采集" : "暂停采集";
+            PauseButton.ToolTip = Paused ? L.T("继续采集") : L.T("暂停采集");
             Refresh();
             if (PauseChanged != null) PauseChanged();
         }
@@ -162,7 +168,7 @@ namespace Stats
         {
             Topmost = !Topmost;
             PinWindow.Foreground = Ui.Color(Topmost ? "Mint" : "Muted");
-            PinWindow.ToolTip = Topmost ? "取消置顶" : "窗口置顶";
+            PinWindow.ToolTip = Topmost ? L.T("取消置顶") : L.T("窗口置顶");
         }
         void ShowMini(object sender, RoutedEventArgs e) { if (MiniRequested != null) MiniRequested(); }
         void DragTitle(object sender, MouseButtonEventArgs e)

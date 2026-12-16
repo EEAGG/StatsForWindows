@@ -30,6 +30,14 @@ internal static class Tests
         {
             if (args.Contains("--check-running-strip")) return TaskbarPixels.CheckRunning() ? 0 : 1;
             preview = args.Contains("--preview");
+            if (args.Contains("--gallery"))
+            {
+                preview = true;
+                Program.CreateApp();
+                TestGraphicPresets();
+                TestLanguages(true);
+                return 0;
+            }
             TestCalculations();
             TestTaskbarLayout();
             TestCooling();
@@ -39,12 +47,96 @@ internal static class Tests
             if (args.Contains("--taskbar")) TestTaskbar(history);
             TestReadouts(); TestGraphicPresets(); TestMultiGpu(); TestBadges("Memory"); TestBadges("Cpu"); TestSettings(history);
             TestViews(history);
+            TestLanguages(false);
             TestLoop(app.Dispatcher);
             TestTraySession(app);
             Console.WriteLine("PASS: {0} checks", checks);
             return 0;
         }
         catch (Exception ex) { Console.Error.WriteLine(ex); return 1; }
+    }
+
+    // Public screenshots use generated readings, never the local sampler or personal settings.
+    static void TestLanguages(bool gallery)
+    {
+        Check(L.Resolve("auto", new System.Globalization.CultureInfo("zh-HK")) == "zh-Hant" &&
+            L.Resolve("auto", new System.Globalization.CultureInfo("de-DE")) == "en", "System language fallback");
+        var path = Path.GetTempFileName();
+        try
+        {
+            foreach (string language in L.Options.Skip(1))
+            {
+                L.Use(language);
+                Check(L.T("设置") == (language == "en" ? "Settings" : language == "zh-Hant" ? "設定" : "设置"),
+                    "Language selection resolves to the intended resource column");
+                var p = new Preferences { Lite = true, Language = language };
+                p.Find("Gpu").Style = TileStyle.Device;
+                p.Save(path);
+                Check(Preferences.Read(path).Language == language, "Language preference");
+                var h = PresetSamples.Create(p.Find("Gpu"));
+                var s = h.Latest;
+                s.CpuName = "AMD Ryzen 7 7700X"; s.Uptime = TimeSpan.FromHours(5.35);
+                s.LocalTime = new DateTime(2026, 6, 12, 16, 30, 0);
+                s.Cache = 5410652160; s.Threads = 2156; s.Processes = 186;
+                s.Profile = new HardwareProfile(false) { Board = "B650 Gaming", Bios = "F12", Processor = "8C / 16T" };
+                s.Profile.Drives.Add("NVMe SSD   ·   512 GB");
+                foreach (string bank in new[] { "A2", "B2" })
+                    s.Profile.Modules.Add(new[] { "DIMM " + bank, "DDR5 UDIMM", "16 GB", "DDR5   6000 MT/s" });
+                s.Gpus[0].Source = s.Gpus[1].Source = "NVIDIA NVML";
+                s.Gpus[0].Location = "PCI 01:00.0"; s.Gpus[1].Location = "PCI 03:00.0";
+                s.Gpus[0].Fan = 56; s.Gpus[0].Clock = 2460;
+                s.Gpus[2].Source = "Windows WDDM"; s.Gpus[2].Temperature = 48;
+                s.Sent = 783643117; s.Received = 5327338973;
+                s.Links.Add(new Link { Name = "Ethernet", Download = s.Download, Upload = s.Upload, Speed = 2500000000, Included = true });
+                s.Fans.Add(new FanSensor { Name = "AIO_PUMP", Hardware = "Super I/O", Rpm = 2140 });
+                s.Fans.Add(new FanSensor { Name = "SYS_FAN1", Hardware = "Super I/O", Rpm = 840 });
+                s.Fans[0].Name = "CPU_FAN"; s.Fans[0].Hardware = "Super I/O"; s.HardwareStatus = "CPU Package";
+                foreach (string name in new[] { "Blender", "Code", "Browser", "Explorer", "Terminal", "Stats" })
+                {
+                    int n = s.Apps.Count + 1;
+                    s.Apps.Add(new AppUsage { Name = name, Id = 1024 * n, Cpu = 18.5 / (n * n), Ram = 3500000000.0 / n });
+                }
+                var w = new MainWindow(p, h, path);
+                var output = "Demo-" + language + "-";
+                if (gallery && language == "en")
+                {
+                    var rows = Ui.Stack();
+                    var tiles = new TaskbarTiles(p, 900, h);
+                    foreach (bool light in new[] { false, true })
+                    {
+                        var bar = new Image { Source = tiles.Render(h, tiles.Width * 2, 76, false, light), Width = tiles.Width * 2, Height = 76 };
+                        var bg = new LinearGradientBrush(light ? Color.FromRgb(226, 241, 255) : Color.FromRgb(20, 34, 50),
+                            light ? Color.FromRgb(245, 237, 255) : Color.FromRgb(37, 32, 56), 0);
+                        rows.Children.Add(new Border { Background = bg, Padding = new Thickness(30, 14, 30, 14), Child = bar });
+                    }
+                    Render(rows, "Demo-Taskbar", tiles.Width * 2 + 60, 208);
+                }
+                Render(w.Root, output + "Overview", 1130, 890);
+                Check(Descendants<RadioButton>(w.Root).Any(b => L.T("系统概览").Equals(b.Content)), "Localized XAML navigation");
+                Descendants<RadioButton>(w.Body).Single(b => L.T("硬件信息").Equals(b.Content)).IsChecked = true;
+                Render(w.Root, output + "Hardware", 1130, 810);
+                w.SetLiteStatus(L.T("已嵌入主任务栏右侧"));
+                w.ConfigureModule("Gpu");
+                Render(w.Root, output + "Settings", 1130, 860);
+                w.OpenSettingsTab(2);
+                Render(w.Root, output + "Language", 960, 740);
+                Check(Descendants<TextBlock>(w.Body).Any(t => t.Text.Contains(L.T("界面语言"))), "Language selection");
+                Descendants<RadioButton>(w.Body).Single(b => "English".Equals(b.Content)).IsChecked = true;
+                Check(Preferences.Read(path).Language == "en", "Language selector saves the choice");
+                w.Exiting = true; w.Close();
+                if (!gallery) continue;
+                TestMultiGpu();
+                foreach (var id in new[] { "Cpu", "Gpu", "Memory", "Network", "Disk", "Cooling" })
+                {
+                    var popup = new Widget(h, p, false, page => {}, () => {}, () => {});
+                    popup.SelectCard(id); popup.Update(false);
+                    popup.Panel.Measure(new Size(popup.Width, double.PositiveInfinity));
+                    Render(popup.Panel, output + id, (int)popup.Width, (int)Math.Ceiling(popup.Panel.DesiredSize.Height));
+                    popup.Exiting = true; popup.Close();
+                }
+            }
+        }
+        finally { L.Use("zh-Hans"); File.Delete(path); }
     }
 
     static void TestCalculations()
@@ -482,9 +574,36 @@ internal static class Tests
         var a = s.Gpus[0]; var b = s.Gpus[1]; var c = s.Gpus[2];
         a.Name = b.Name = "Identical GPU"; c.Name = "Integrated";
         a.DeviceKey = "pci-00000000:01:00.0"; b.DeviceKey = "pci-00000000:03:00.0";
+        Check(a.Label(s).EndsWith("A") && b.Label(s).EndsWith("B") && c.Label(s, true) == L.T("核显"), "Card roles and duplicate labels");
+        s.Gpus.Reverse();
+        Check(a.Label(s).EndsWith("A") && b.Label(s).EndsWith("B"), "PCI labels survive enumeration order");
+        s.Gpus.Reverse();
+        a.Name = "NVIDIA GeForce RTX 4060"; b.Name = "NVIDIA GeForce RTX 4070 Ti";
+        Check(a.Label(s, true) == "4060" && b.Label(s, true) == "4070Ti" && b.Badge(s) == "4070Ti", "Distinct compact models");
+        b.Name = a.Name;
+        Check(Ui.HeatKey(null) == "Muted" && Ui.HeatKey(49) == "Blue" && Ui.HeatKey(50) == "Mint" &&
+            Ui.HeatKey(70) == "Gold" && Ui.HeatKey(85) == "Coral", "Temperature thresholds");
+        Check(new FanSensor { Name = "CPU_FAN" }.Category == L.T("CPU 风扇") && new FanSensor { Name = "AIO_PUMP" }.Category == L.T("水泵") &&
+            new FanSensor { Name = "Fan 2" }.Category == L.T("其他通道"), "Keep unidentified headers separate");
         h.CardId = b.Id;
         Func<int, TaskbarTiles> layout = width => new TaskbarTiles(p, width, h);
         var all = layout(600);
+        Check(all.Cells[0].Badge == "A" && all.Cells[1].Badge == "B" && all.Cells[2].Badge == "" &&
+            all.Cells[2].Integrated == true && !all.Cells[2].Model.Contains("核显"), "No role text on taskbar");
+        var comparison = Ui.Stack();
+        foreach (bool mono in new[] { false, true })
+        {
+            p.Monochrome = mono;
+            var strip = layout(600);
+            var shot = strip.Render(h, strip.Width, 38, false, false);
+            comparison.Children.Add(new Image { Source = shot, Width = strip.Width, Height = 38 });
+            var discrete = layout(600);
+            discrete.Cells[2].Integrated = false;
+            Check(!strip.Matches(discrete) && !Pixels(shot).SequenceEqual(Pixels(discrete.Render(h, strip.Width, 38, false, false))),
+                "Same vendor and reading, different silhouette");
+        }
+        p.Monochrome = false;
+        Render(new Border { Background = Ui.Color("Surface"), Child = comparison, Padding = new Thickness(8) }, "GPU-Identity", all.Width + 16, 92);
         Check(!gpu.Cards.Follow && all.Cells.Select(t => t.Adapter).SequenceEqual(s.Gpus.Select(g => g.Id)), "Legacy multi-GPU now has parallel displays");
         Check(all.Cells.Select(t => t.Current(h, now).Level).SequenceEqual(s.Gpus.Select(g => g.Load)), "Each tile gets its own load");
         Check(all.Cells.Select(t => t.Settings.Tint).Distinct().Count() == 3, "Independent GPU accents");
@@ -520,11 +639,11 @@ internal static class Tests
             gpu.Style = style;
             var tiles = layout(500);
             var image = tiles.Render(h, tiles.Width, 38, false, false);
-            var label = Ui.Label(titles[next++], 12, "Muted", true);
+            var label = Ui.Label(L.T(titles[next++]), 12, "Muted", true);
             var column = Ui.Stack(label, new Image { Source = image, Width = tiles.Width, Height = 38, HorizontalAlignment = HorizontalAlignment.Left }.Gap(-3, 3));
             gallery.Children.Add(new Border { Background = Ui.Color("Surface"), CornerRadius = new CornerRadius(8), Child = column, Padding = new Thickness(14, 9, 8, 7), Margin = new Thickness(4) });
         }
-        Render(new Border { Background = Ui.Color("Canvas"), Padding = new Thickness(7), Child = gallery }, "GPU-Presets", 610, 270);
+        Render(new Border { Background = Ui.Color("Canvas"), Padding = new Thickness(7), Child = gallery }, "GPU-Presets-" + L.Culture.Name, 610, 270);
         foreach (string data in gpu.Choices)
         {
             gpu.SelectData(data);
@@ -646,7 +765,8 @@ internal static class Tests
                     "View even a hidden adapter without changing the tray or the history source");
                 Check(Descendants<TextBlock>(pop.Panel).Any(t => t.Text == second.Caption), "Popup labels the physical adapter");
                 w.InspectGpu(second.Id); arrange();
-                Check(h.Gpu == main && Descendants<Trend>(w.Body).Single().Adapter == second.Id &&
+                Check(h.Gpu == main && Descendants<Trend>(w.Body).Single(t => t.Height > 50).Adapter == second.Id &&
+                    Descendants<Trend>(w.Body).Where(t => t.Height == 38).Select(t => t.Adapter).SequenceEqual(h.Latest.Gpus.Select(g => g.Id)) &&
                     Descendants<TextBlock>(w.Body).Any(t => t.Text == second.Caption), "Dashboard opens the clicked GPU without changing the main card");
                 pop.SelectCard("Cpu");
             }
@@ -853,6 +973,13 @@ internal static class Tests
         {
             window.Navigate(page);
             Render(window.Root, page, 1130, 810);
+            if (page == "Overview")
+            {
+                Descendants<RadioButton>(window.Body).Single(b => "硬件信息".Equals(b.Content)).IsChecked = true;
+                Render(window.Root, "Hardware", 1130, 810);
+                Check(Descendants<TextBlock>(window.Body).Any(t => t.Text == "物理内存条"), "Overview hardware tab");
+                Descendants<RadioButton>(window.Body).Single(b => "实时概览".Equals(b.Content)).IsChecked = true;
+            }
             Check(window.Page == page && window.Body.Content != null, "Page: " + page);
         }
         foreach (var module in settings.Modules)

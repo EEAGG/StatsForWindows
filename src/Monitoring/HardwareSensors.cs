@@ -61,7 +61,7 @@ namespace Stats.Monitoring
         {
             SensorAssemblies.Register();
             try { reader = BoardReader.Open(out status); }
-            catch (Exception ex) { status = "硬件模块加载失败 · " + ex.GetBaseException().Message; }
+            catch (Exception ex) { status = L.T("硬件模块加载失败 · ") + ex.GetBaseException().Message; }
         }
         public void Read(Reading sample, List<FanChannel> channels)
         {
@@ -72,22 +72,25 @@ namespace Stats.Monitoring
                 catch (Exception ex)
                 {
                     sample.CpuTemperature = null;
-                    sample.HardwareStatus = "硬件读取失败 · " + ex.GetBaseException().Message;
+                    sample.HardwareStatus = L.T("硬件读取失败 · ") + ex.GetBaseException().Message;
                 }
             }
-            if (!sample.CpuTemperature.HasValue && sample.Time >= nextProbe) ReadPublishedSensors(sample);
+            if ((!sample.CpuTemperature.HasValue || !channels.Any(c => c.Info.Rpm.HasValue)) && sample.Time >= nextProbe)
+                ReadPublishedSensors(sample, channels);
             if (sample.CpuTemperature.HasValue) sample.HardwareStatus = sample.TemperatureSource;
         }
         // An existing Libre/Open Hardware Monitor instance can expose a read-only WMI feed
         // to the unprivileged desktop app. Do not poll missing namespaces on every tick.
-        void ReadPublishedSensors(Reading sample)
+        void ReadPublishedSensors(Reading sample, List<FanChannel> channels)
         {
             foreach (string source in wmiSource == null ? new[] { "LibreHardwareMonitor", "OpenHardwareMonitor" } : new[] { wmiSource })
             {
                 try
                 {
                     int best = 0;
-                    using (var query = new ManagementObjectSearcher(@"root\" + source, "SELECT Name, Parent, Value FROM Sensor WHERE SensorType='Temperature'"))
+                    bool needCpu = !sample.CpuTemperature.HasValue, needFans = !channels.Any(c => c.Info.Rpm.HasValue);
+                    bool found = false;
+                    using (var query = new ManagementObjectSearcher(@"root\" + source, "SELECT Identifier, Name, Parent, Value, SensorType FROM Sensor WHERE SensorType='Temperature' OR SensorType='Fan'"))
                     {
                         query.Options.Timeout = TimeSpan.FromSeconds(1);
                         using (var rows = query.Get())
@@ -95,14 +98,27 @@ namespace Stats.Monitoring
                             using (row)
                             {
                                 string parent = Convert.ToString(row["Parent"]).ToLowerInvariant();
+                                if (row["Value"] == null) continue;
+                                if (Convert.ToString(row["SensorType"]) == "Fan")
+                                {
+                                    double rpm = Convert.ToDouble(row["Value"]);
+                                    if (needFans && !parent.Contains("gpu") && rpm >= 0 && rpm < 50000)
+                                    {
+                                        channels.Add(new FanChannel { Info = new FanSensor { Id = "wmi:" + row["Identifier"],
+                                            Hardware = source + " · " + parent, Name = Convert.ToString(row["Name"]), Rpm = rpm } });
+                                        found = true;
+                                    }
+                                    continue;
+                                }
+                                if (!needCpu) continue;
                                 if (!parent.StartsWith("/amdcpu/") && !parent.StartsWith("/intelcpu/") && !parent.StartsWith("/cpu/")) continue;
                                 CpuThermometer.Consider(sample, Convert.ToString(row["Name"]), Convert.ToDouble(row["Value"]), ref best);
                             }
                     }
-                    if (sample.CpuTemperature.HasValue)
+                    if (found || best > 0)
                     {
                         wmiSource = source;
-                        sample.TemperatureSource += " · " + source + " WMI";
+                        if (best > 0) sample.TemperatureSource += " · " + source + " WMI";
                         return;
                     }
                 }
@@ -128,23 +144,23 @@ namespace Stats.Monitoring
                 return name.EndsWith("/control/value", StringComparison.OrdinalIgnoreCase) ? "100" : value;
             }
         }
-        readonly Computer computer = new Computer(new SensorDefaults()) { IsCpuEnabled = true };
+        readonly Computer computer = new Computer(new SensorDefaults());
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static BoardReader Open(out string status)
         {
-            if (!LibreHardwareMonitor.PawnIo.PawnIo.IsInstalled)
-            {
-                status = "未检测到 PawnIO。安装后请重新启动 Stats。";
-                return null;
-            }
+            bool installed = LibreHardwareMonitor.PawnIo.PawnIo.IsInstalled;
             var board = new BoardReader();
+            board.computer.IsCpuEnabled = installed;
             try
             {
                 board.computer.Open();
                 bool admin = new WindowsPrincipal(WindowsIdentity.GetCurrent()).IsInRole(WindowsBuiltInRole.Administrator);
-                status = admin ? "未读取到 CPU 温度。请检查驱动和处理器兼容性。" : "暂无温度读数。请尝试以管理员身份运行 Stats。";
-                try { board.computer.IsMotherboardEnabled = true; }
-                catch (Exception) { status = "无法读取主板控制器，请检查硬件和访问权限。"; }
+                status = admin ? L.T("未读取到 CPU 温度。请检查驱动和处理器兼容性。") : L.T("暂无温度读数。请尝试以管理员身份运行 Stats。");
+                if (!installed) status = L.T("未检测到 PawnIO。安装后请重新启动 Stats。");
+                else try { board.computer.IsMotherboardEnabled = true; }
+                catch (Exception) { status = L.T("无法读取主板控制器，请检查硬件和访问权限。"); }
+                try { board.computer.IsControllerEnabled = true; }
+                catch (Exception) { /* Optional USB controllers. */ }
                 return board;
             }
             catch { board.Dispose(); throw; }
@@ -153,7 +169,11 @@ namespace Stats.Monitoring
         {
             int best = 0;
             var board = new List<FanChannel>();
-            foreach (var hardware in computer.Hardware) Collect(hardware, board, sample, ref best);
+            foreach (var hardware in computer.Hardware)
+            {
+                try { Collect(hardware, board, sample, ref best); }
+                catch (Exception) { sample.HardwareStatus = L.T("部分控制器无法读取，请检查权限或设备连接。"); }
+            }
             foreach (var channel in board) channel.Info.Temperature = sample.CpuTemperature;
             channels.AddRange(board);
         }
@@ -164,17 +184,17 @@ namespace Stats.Monitoring
             {
                 if (node.HardwareType == HardwareType.Cpu && sensor.SensorType == SensorType.Temperature)
                     CpuThermometer.Consider(sample, sensor.Name, sensor.Value, ref best);
-                if (node.HardwareType != HardwareType.SuperIO && node.HardwareType != HardwareType.EmbeddedController) continue;
-                if (sensor.SensorType == SensorType.Fan && sensor.Value >= 0)
+                if (sensor.SensorType == SensorType.Fan && sensor.Value >= 0 && sensor.Value < 50000)
                 {
                     channels.Add(new FanChannel { Info = new FanSensor { Id = "rpm:" + sensor.Identifier,
                         Hardware = node.Name, Name = sensor.Name, Rpm = sensor.Value } });
                     continue;
                 }
+                if (node.HardwareType != HardwareType.SuperIO) continue;
                 var control = sensor.Control;
-                if (node.HardwareType != HardwareType.SuperIO || sensor.SensorType != SensorType.Control || control == null) continue;
+                if (sensor.SensorType != SensorType.Control || control == null) continue;
                 string key = sensor.Name.ToLowerInvariant();
-                if ((!key.Contains("fan") && !key.Contains("pwm")) || key.Contains("pump") || key.Contains("aio")) continue;
+                if ((!key.Contains("fan") && !key.Contains("pwm")) || key.Contains("pump") || key.Contains("aio") || key.Contains("水泵")) continue;
                 int min = Math.Max(40, (int)Math.Ceiling(control.MinSoftwareValue));
                 int max = Math.Min(100, (int)Math.Floor(control.MaxSoftwareValue));
                 var info = new FanSensor { Id = "board:" + control.Identifier, Name = sensor.Name, Hardware = node.Name,
@@ -185,7 +205,7 @@ namespace Stats.Monitoring
                     // A failed hardware callback can leave LHM in Default internally, in
                     // which case SetDefault would silently do nothing on a retry.
                     if (control.ControlMode == ControlMode.Default)
-                        throw new InvalidOperationException("无法确认主板控制器已恢复。");
+                        throw new InvalidOperationException(L.T("无法确认主板控制器已恢复。"));
                     control.SetDefault();
                 }});
             }

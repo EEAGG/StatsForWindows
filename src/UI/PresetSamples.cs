@@ -30,15 +30,15 @@ namespace Stats.UI
                     RamTotal = 32 * gb, RamAvailable = (15 - i * .15) * gb, Commit = 19 * gb, CommitLimit = 40 * gb,
                     DiskBusy = gpu, DiskRead = gpu * 300000, DiskWrite = cpu * 120000,
                     Download = cpu * 90000, Upload = gpu * 41000,
-                    HasBattery = true, Charge = 56 + i, Power = "电池供电"
+                    HasBattery = true, Charge = 56 + i, Power = L.T("电池供电")
                 };
-                s.Gpus.Add(new GraphicsCard { Id = "sample", Load = gpu, MemoryTotal = 8 * gb, MemoryUsed = 4.5 * gb,
+                s.Gpus.Add(new GraphicsCard { Id = "sample", Name = "NVIDIA GeForce RTX 4060", Vendor = 0x10de, Integrated = false, Load = gpu, MemoryTotal = 8 * gb, MemoryUsed = 4.5 * gb,
                     Temperature = 43 + gpu * .4, Watts = 35 + gpu });
                 if (module.Id == "Gpu")
                 {
-                    s.Gpus.Add(new GraphicsCard { Id = "sample2", Load = cpu, MemoryTotal = 8 * gb, MemoryUsed = 1.8 * gb,
+                    s.Gpus.Add(new GraphicsCard { Id = "sample2", Name = "NVIDIA GeForce RTX 4060", Vendor = 0x10de, Integrated = false, Load = cpu, MemoryTotal = 8 * gb, MemoryUsed = 1.8 * gb,
                         Temperature = 39 + cpu * .4, Watts = 19 + cpu });
-                    s.Gpus.Add(new GraphicsCard { Id = "sample3", Load = cpu * .25, MemoryTotal = gb, MemoryUsed = .12 * gb });
+                    s.Gpus.Add(new GraphicsCard { Id = "sample3", Name = "AMD Radeon Graphics", Vendor = 0x1002, Integrated = true, Load = cpu * .25, MemoryTotal = gb, MemoryUsed = .12 * gb });
                 }
                 s.Volumes.Add(new Volume { Name = (module.Volume == "" ? "C" : module.Volume) + ":", Total = 512 * gb, Free = 182 * gb });
                 s.Fans.Add(new FanSensor { Rpm = 900 + cpu * 12 });

@@ -1,0 +1,483 @@
+ 核 / 	 核 / 	 cores /\s
+ 线程	 執行緒	 threads
+实时概览	即時概覽	Live
+硬件信息	硬體資訊	Hardware
+平台	平臺	Platform
+处理器	處理器	Processor
+主板	主機板	Motherboard
+磁盘	磁碟	Disk
+物理内存条	實體記憶體條	Memory modules
+固件未提供插槽信息	韌體未提供插槽資訊	No slot data from firmware
+ 条已安装	 條已安裝	 installed
+占用量按系统统计。内存可能跨通道交错访问，当前接口未提供每条内存的占用量和实时读写带宽。	佔用量按系統統計。記憶體可能跨通道交錯存取，目前介面未提供每條記憶體的佔用量和即時讀寫頻寬。	Usage is system-wide. Memory accesses can span channels. Per-module usage and real-time bandwidth are unavailable.
+显示适配器	顯示介面卡	Adapter
+负载趋势	負載趨勢	Load history
+使用率	使用率	Usage
+已用显存	已用顯存	VRAM
+温度	溫度	Temp
+功耗	功耗	Power
+   ·   主卡	   ·   主卡	   ·   Primary
+ 专用	 專用	 dedicated
+   ·   查看详情	   ·   查看詳情	   ·   View details
+Windows 实时系统监控	Windows 即時系統監控	Windows system monitor
+ 天 	 天 	d\s
+ · 充电中	 · 充電中	 · Charging
+显卡	顯示卡	GPU
+水泵	水幫浦	Pump
+CPU 风扇	CPU 風扇	CPU fan
+水冷	水冷	Liquid cooling
+机箱	機箱	Case
+其他通道	其他通道	Other
+ 已请求恢复自动控制	 已請求恢復自動控制	 Requested automatic control
+ 恢复失败，正在重试。请检查散热或重启电脑。	 恢復失敗，正在重試。請檢查散熱或重新啟動電腦。	 Restore failed. Retrying. Check cooling or restart the PC.
+采集耗时过长，已取消调速。请重新确认。	取樣耗時過長，已取消調速。請重新確認。	Sampling took too long. Fan change canceled. Please confirm again.
+（采集中断）	（取樣中斷）	 (sampling interrupted)
+（已到时）	（已到時）	 (time limit)
+（读数中断）	（讀數中斷）	 (missing reading)
+（温度达到保护阈值）	（溫度達到保護閾值）	 (thermal protection)
+通道不可用或请求已过期，请重新确认。	通道不可用或請求已過期，請重新確認。	Channel unavailable or request expired. Please confirm again.
+未调速。请检查温度、控制模式及通道允许范围。	未調速。請檢查溫度、控制模式及通道允許范圍。	No change. Check temperature, control mode and channel limits.
+ 已请求 	 已請求 	 requested\s
+% · 10 分钟后请求恢复自动控制	% · 10 分鐘後請求恢復自動控制	% · Automatic control will be requested in 10 minutes
+调速失败，已请求恢复自动控制。	調速失敗，已請求恢復自動控制。	Fan control failed. Requested automatic control.
+硬件模块加载失败 · 	硬體模組載入失敗 · 	Hardware module failed to load ·\s
+硬件读取失败 · 	硬體讀取失敗 · 	Hardware read failed ·\s
+未读取到 CPU 温度。请检查驱动和处理器兼容性。	未讀取到 CPU 溫度。請檢查驅動程式和處理器兼容性。	No CPU temperature. Check the driver and processor support.
+暂无温度读数。请尝试以管理员身份运行 Stats。	暫無溫度讀數。請嘗試以系統管理員身份執行 Stats。	No temperature reading. Try running Stats as administrator.
+未检测到 PawnIO。安装后请重新启动 Stats。	未檢測到 PawnIO。安裝後請重新啟動 Stats。	PawnIO not detected. Install it and restart Stats.
+无法读取主板控制器，请检查硬件和访问权限。	無法讀取主機板控制器，請檢查硬體和訪問權限。	Cannot read the board controller. Check permissions and hardware.
+部分控制器无法读取，请检查权限或设备连接。	部分控制器無法讀取，請檢查權限或裝置連接。	Some controllers are unavailable. Check connections and permissions.
+无法确认主板控制器已恢复。	無法確認主機板控制器已恢復。	Could not verify motherboard controller recovery.
+上一个操作仍在处理中，请稍后重试。	上一個操作仍在處理中，請稍後重試。	A previous operation is pending. Try again shortly.
+（暂停采集）	（暫停取樣）	 (paused)
+（界面未响应）	（介面未響應）	 (UI unresponsive)
+（采集失败）	（取樣失敗）	 (sampling failed)
+  ·  风扇 	  ·  風扇 	  ·  Fan\s
+驱动拒绝访问，请检查管理员权限。	驅動程式拒絕訪問，請檢查系統管理員權限。	Driver denied access. Check administrator privileges.
+此驱动不支持该调速操作。	此驅動程式不支援該調速操作。	The driver does not support this control.
+无法确认 NVIDIA 风扇模式（NVML 	無法確認 NVIDIA 風扇模式（NVML 	Cannot verify NVIDIA fan mode (NVML\s
+未知	未知	Unknown
+核显	內顯	Integrated
+独显	獨顯	Discrete
+交流电源	交流電源	AC power
+电池供电	電池供電	Battery
+未知电源	未知電源	Unknown power source
+（程序退出）	（程式結束）	 (closing)
+内存	記憶體	Memory
+温度与风扇	溫度與風扇	Cooling
+网络	網路	Network
+组合总览	組合總覽	Overview
+电源与电池	電源與電池	Power
+蓝牙	藍牙	Bluetooth
+时钟与日历	時鐘與日歷	Calendar
+恢复失败	恢復失敗	Restore failed
+隐藏悬浮窗	隱藏懸浮窗	Hide widget
+打开悬浮监控窗	開啟懸浮監控窗	Open widget
+请先将手动调速通道恢复自动控制，再重启检测。	請先將手動調速通道恢復自動控制，再重新啟動檢測。	Return all manual channels to automatic control before restarting.
+未完成管理员授权，继续以当前权限监控。	未完成系統管理員授權，繼續以目前權限監控。	Elevation canceled. Monitoring continues with current privileges.
+退出时无法确认风扇已恢复自动控制。请立即检查风扇及温度，必要时重启电脑。	結束時無法確認風扇已恢復自動控制。請立即檢查風扇及溫度，必要時重新啟動電腦。	Could not verify automatic fan control on exit. Check fans and temperatures immediately. Restart the PC if necessary.
+Stats · 风扇控制	Stats · 風扇控制	Stats · Fan control
+峰值  	峰值  	Peak\s\s
+正在检查温度传感器…	正在檢查溫度感測器…	Checking sensors…
+复制驱动官网地址	複製驅動程式官網地址	Copy driver URL
+已复制 https://pawnio.eu/ 。选择官方签名版，安装后重启 Stats。	已複製 https://pawnio.eu/ 。選擇官方簽名版，安裝後重新啟動 Stats。	Copied https://pawnio.eu/ . Choose the official signed version and restart Stats after installation.
+请在浏览器中打开 https://pawnio.eu/	請在瀏覽器中開啟 https://pawnio.eu/	Visit https://pawnio.eu/ in your browser.
+https://pawnio.eu/ · 选择官方签名版本	https://pawnio.eu/ · 選擇官方簽名版本	https://pawnio.eu/ · Choose the official signed version
+以管理员身份重启	以系統管理員身份重新啟動	Restart as admin
+通过 Windows 权限确认后重启 Stats，重新检测 CPU 和主板传感器。	透過 Windows 權限確認後重新啟動 Stats，重新檢測 CPU 和主機板感測器。	Approve the Windows prompt to restart Stats and rescan CPU and board sensors.
+CPU 温度	CPU 溫度	CPU temp
+ 路转速   ·   	 路轉速   ·   	 RPM sensors   ·\s\s\s
+ 路可调	 路可調	 adjustable
+选择转速后点「应用」。每次最多 10 分钟，暂停或退出时请求恢复自动控制。	選擇轉速後點「應用」。每次最多 10 分鐘，暫停或結束時請求恢復自動控制。	Choose a speed and click Apply. Stats requests automatic control after 10 minutes, on pause or on exit.
+未检测到主板调速通道。请检查 PawnIO、管理员权限及主板兼容性。	未檢測到主機板調速通道。請檢查 PawnIO、系統管理員權限及主機板兼容性。	No motherboard controls detected. Check PawnIO, privileges and board support.
+风扇与水泵	風扇與水幫浦	Fans and pumps
+未检测到 PawnIO	未檢測到 PawnIO	PawnIO not detected
+按传感器名称归类。通用编号请对照主板 BIOS 确认接线。水泵仅显示转速。	按感測器名稱歸類。通用編號請對照主機板 BIOS 確認接線。水幫浦僅顯示轉速。	Grouped by sensor name. Check generic headers against the BIOS. Pumps are read-only.
+未读到主板或水冷转速。请检查 PawnIO 并尝试以管理员身份运行，或让 LibreHardwareMonitor 以管理员身份运行并提供 WMI 数据。若 BIOS 有转速但此处仍缺失，控制器可能尚未受支持。	未讀到主機板或水冷轉速。請檢查 PawnIO 並嘗試以系統管理員身份執行，或讓 LibreHardwareMonitor 以系統管理員身份執行並提供 WMI 資料。若 BIOS 有轉速但此處仍缺失，控制器可能尚未受支援。	No board or pump RPM. Check PawnIO and try running Stats as administrator. Alternatively, run LibreHardwareMonitor as administrator with WMI enabled. Some controllers may only report RPM in the BIOS.
+主板报告的转速或控制百分比	主機板報告的轉速或控制百分比	Board RPM or duty cycle
+显卡驱动报告的转速，无法据此判断风扇是否被阻挡。	顯示卡驅動程式報告的轉速，無法據此判斷風扇是否被阻擋。	Driver reading. It cannot detect a blocked fan reliably.
+采集已暂停	取樣已暫停	Paused
+恢复重试中	恢復重試中	Retrying
+目标 	目標 	Target\s
+已请求恢复	已請求恢復	Reset requested
+外部手动控制	外部手動控制	Manual elsewhere
+只读	只讀	Read only
+温度不可用	溫度不可用	No temperature
+温度保护	溫度保護	Thermal limit
+未接管	未接管	Not managed
+自动	自動	Auto
+手动范围 	手動范圍 	Manual range\s
+%  ·  单击应用后确认	%  ·  按一下應用後確認	%  ·  Click Apply to confirm
+ 风扇转速百分比	 風扇轉速百分比	 fan speed (%)
+应用	應用	Apply
+恢复自动	恢復自動	Reset
+交还由 Stats 接管的通道	交還由 Stats 接管的通道	Return this channel to automatic control
+将 	將 	Set\s
+ 的「	 的「	 /\s
+」设为 	」設為 	 to\s
+手动调速会接管自动温控，转速过低可能导致过热。请核对通道，勿选择水泵或与其他调速软件同时使用。强制结束进程可能无法恢复自动控制。\n\n	手動調速會接管自動溫控，轉速過低可能導致過熱。請核對通道，勿選擇水幫浦或與其他調速軟體同時使用。強制結束處理程序可能無法恢復自動控制。\n\n	Manual control overrides automatic cooling. Low speeds may cause overheating. Verify the channel. Do not select pumps or use another fan control tool at the same time. Forcing Stats to close may prevent recovery.\n\n
+10 分钟后或温度达到 	10 分鐘後或溫度達到 	Stats will request automatic control after 10 minutes or at\s
+ °C 时将请求恢复自动控制。请持续关注实际转速和温度。	 °C 時將請求恢復自動控制。請持續關注實際轉速和溫度。	 °C. Keep monitoring actual fan speeds and temperatures.
+确认风扇调速	確認風扇調速	Confirm fan speed
+设置	設定	Settings
+系统概览	系統概覽	Overview
+进程排行	處理程序排行	Processes
+硬件与资源	硬體與資源	Hardware
+窗口置顶	視窗置頂	Always on top
+最小化	最小化	Minimize
+最大化 / 还原	最大化 / 還原	Maximize / restore
+隐藏到系统托盘	隱藏到系統匣	Hide in tray
+设置任务栏读数与弹出卡片	設定工作列讀數與彈出卡片	Configure taskbar and popups
+1 分钟	1 分鐘	1 min
+5 分钟	5 分鐘	5 min
+15 分钟	15 分鐘	15 min
+暂停采集	暫停取樣	Pause
+正在采样	正在取樣	Sampling…
+退出 Stats	結束 Stats	Quit Stats
+已暂停	已暫停	Paused
+已运行 	已執行 	Up\s
+实时监控	即時監控	Live
+上次采集 	上次取樣 	Last sample\s
+  ·  间隔 	  ·  間隔 	  ·  Every\s
+ 秒	 秒	 s
+采集失败，正在重试	取樣失敗，正在重試	Sampling failed. Retrying…
+无法保存设置：	無法保存設定：	Could not save settings.\s
+继续采集	繼續取樣	Resume
+取消置顶	取消置頂	Unpin
+打开悬浮窗	開啟懸浮窗	Open widget
+设置任务栏模块	設定工作列模組	Edit taskbar
+打开主窗口	開啟主視窗	Open window
+打开	開啟	Open\s
+详情	詳情	 details
+1 分	1 分	1m
+5 分	5 分	5m
+15 分	15 分	15m
+内存占用最高的进程	記憶體佔用最高的處理程序	Top memory users
+CPU 占用最高的进程	CPU 佔用最高的處理程序	Top CPU users
+全部	全部	All
+等待进程采样…	等待處理程序取樣…	Waiting for processes…
+逻辑处理器	邏輯處理器	Logical processors
+暂无读数	暫無讀數	Unavailable
+估算频率	估算頻率	Est. frequency
+已运行	已執行	Uptime
+CPU 使用率	CPU 使用率	CPU usage
+用户	使用者	User
+内核	內核	Kernel
+空闲	空閑	Idle
+已用	已用	Used
+可用	可用	Free
+物理内存	實體記憶體	Physical RAM
+内存使用率	記憶體使用率	Memory usage
+已提交	已提交	Committed
+系统缓存	系統快取	Cache
+进程 / 线程	處理程序 / 執行緒	Processes / threads
+正在读取显卡…	正在讀取顯示卡…	Reading GPUs…
+未检测到支持的显示适配器。	未檢測到支援的顯示介面卡。	No supported display adapter detected.
+设备	裝置	Device
+负载	負載	Load
+查看 GPU 	查看 GPU 	View GPU\s
+设为主卡	設為主卡	Set primary
+图形频率	圖形頻率	GPU clock
+GPU 使用率	GPU 使用率	GPU usage
+专用显存	專用顯示記憶體	Dedicated VRAM
+风扇转速	風扇轉速	Fan speed
+数据来源	資料來源	Source
+下载	下載	Download
+上传	上傳	Upload
+上传 / 下载	上傳 / 下載	Upload / download
+下载 / 上传	下載 / 上傳	Download / upload
+本次会话	本次會話	This session
+累计下载	累計下載	Downloaded
+累计上传	累計上傳	Uploaded
+下载峰值	下載峰值	Peak download
+上传峰值	上傳峰值	Peak upload
+已连接接口	已連接介面	Connected adapters
+暂无已连接的网络接口	暫無已連接的網路介面	No active network adapters
+全部本地卷	全部本機卷	All local drives
+:  容量	:  容量	: Capacity
+剩余	剩余	Free
+全机活动时间	全機活動時間	System disk activity
+全机读取 / 写入	全機讀取 / 寫入	System read / write
+全机读取	全機讀取	System reads
+全机写入	全機寫入	System writes
+本地卷	本機卷	Local drives
+未检测到本地卷	未檢測到本機卷	No local drives detected
+所选 GPU 温度	所選 GPU 溫度	GPU temp
+最高转速 · RPM	最高轉速 · RPM	Max speed · RPM
+GPU 温度	GPU 溫度	GPU temp
+温度传感器	溫度感測器	Temperatures
+无可用读数	無可用讀數	Unavailable
+未检测到风扇传感器	未檢測到風扇感測器	No fan sensors detected
+供电	供電	Source
+状态	狀態	Status
+正在充电	正在充電	Charging
+未充电	未充電	Not charging
+预计剩余	預計剩余	Time left
+剩余电量	剩余電量	Charge
+未检测到系统电池	未檢測到系統電池	No battery detected
+所选 GPU 功耗 · W	所選 GPU 功耗 · W	Primary GPU power · W
+电源状态	電源狀態	Power source
+节电模式	節電模式	Battery saver
+开启	開啟	On
+关闭	關閉	Off
+所选 GPU 功耗	所選 GPU 功耗	Primary GPU power
+查看设备	查看裝置	View devices
+磁盘活动	磁碟活動	Disk activity
+卡片	卡片	 card
+显示 Windows 已记录的蓝牙设备和最近电量。设备可能已离线，未上报电量时显示“—”。	顯示 Windows 已記錄的藍牙裝置和最近電量。裝置可能已離線，未回報電量時顯示“—”。	Windows reports the last known battery level. Devices may be offline. Missing values appear as “—”.
+读取设备中…	讀取裝置中…	Reading devices…
+暂无可显示的蓝牙设备	暫無可顯示的藍牙裝置	No Bluetooth devices available
+yyyy 年 M 月	yyyy 年 M 月	MMMM yyyy
+一二三四五六日	一二三四五六日	MTWTFSS
+日一二三四五六	日一二三四五六	SMTWTFS
+今天	今天	Today
+上月	上月	Previous month
+下月	下月	Next month
+本地时间	本機時間	Local time
+ 个逻辑处理器	 個邏輯處理器	 logical processors
+ 已用	 已用	 used
+可用 	可用 	Free\s
+物理内存 	實體記憶體 	Physical RAM\s
+未检测到	未檢測到	Not found
+无可用设备	無可用裝置	No device
+没有可用的显示适配器	沒有可用的顯示介面卡	No display adapter available
+峰值 	峰值 	Peak\s
+网络流量	網路流量	Network traffic
+查看各网络接口与累计流量	查看各網路介面與累計流量	View adapters and transfer totals
+网络流量详情	網路流量詳情	Network details
+磁盘空间	磁碟空間	Disk space
+ 读取  	 讀取  	 Read\s\s
+ 写入  	 寫入  	 Write\s\s
+查看磁盘活动与所有本地卷	查看磁碟活動與所有本機卷	View disk activity and local drives
+磁盘空间详情	磁碟空間詳情	Storage details
+其他 	其他 	Other\s
+ 个卷	 個卷	 drives
+未检测到本地磁盘	未檢測到本機磁碟	No local disks detected
+正在读取逻辑处理器…	正在讀取邏輯處理器…	Reading logical processors…
+每核性能计数器不可用	每核性能計數器不可用	Per-core counters unavailable
+用户态	使用者態	User
+内核态	內核態	Kernel
+物理内存使用率	實體記憶體使用率	Physical memory usage
+总计 	總計 	Total\s
+已使用	已使用	Used
+已提交 / 限制	已提交 / 限制	Commit / limit
+未检测到支持的显示适配器。请确认已安装显卡驱动。	未檢測到支援的顯示介面卡。請確認已安裝顯示卡驅動程式。	No supported display adapter. Check your graphics driver.
+GPU 利用率	GPU 利用率	GPU usage
+读数来自 	讀數來自 	Source ·\s
+。驱动未提供的读数显示为“—”。	。驅動程式未提供的讀數顯示為“—”。	. Missing driver readings appear as “—”.
+散热控制	散熱控制	Cooling
+暂无可用本地卷	暫無可用本機卷	No local drives available
+磁盘吞吐量	磁碟吞吐量	Disk throughput
+读 	讀 	Read\s
+全部物理磁盘	全部物理磁碟	All physical disks
+写 	寫 	Write\s
+活动时间	活動時間	Active time
+本地总容量	本機總容量	Total capacity
+剩余空间	剩余空間	Free space
+当前没有已连接的网络接口	目前沒有已連接的網路介面	No network adapters connected
+  ·  计入总计	  ·  計入總計	  ·  Included
+  ·  虚拟接口	  ·  虛擬介面	  ·  Virtual
+网络速率	網路速率	Transfer rate
+本次累计下载	本次累計下載	Downloaded
+本次累计上传	本次累計上傳	Uploaded
+供电方式	供電方式	Source
+预计剩余时间	預計剩余時間	Time remaining
+已开启	已開啟	On
+未开启	未開啟	Off
+供电状态	供電狀態	Power status
+当前未检测到系统电池。	目前未檢測到系統電池。	No system battery detected.
+系统运行时间	系統執行時間	Uptime
+系统启动时间  	系統啟動時間  	Boot time\s\s
+正在读取进程…	正在讀取處理程序…	Reading processes…
+活跃进程	活躍處理程序	Active processes
+资源占用	資源佔用	Resources
+查看全部	查看全部	View all
+搜索进程或 PID	搜索處理程序或 PID	Search by name or PID
+进程名称	處理程序名稱	Process
+内存占用	記憶體佔用	RAM usage
+CPU 为占全部逻辑处理器的比例，内存为专用工作集。	CPU 為占全部邏輯處理器的比例，記憶體為專用工作集。	CPU is a share of all logical processors. Memory shows the private working set.
+暂无可用进程数据	暫無可用處理程序資料	No process data available
+没有匹配的进程	沒有匹配的處理程序	No matching processes
+正在连接主任务栏…	正在連接主工作列…	Connecting to taskbar…
+将实时数据嵌入主任务栏右侧。隐藏主窗口后，刷新间隔至少为 2 秒。	將即時資料嵌入主工作列右側。隱藏主視窗後，更新間隔至少為 2 秒。	Show readings on the primary taskbar. Hidden windows refresh every 2 seconds or longer.
+用户占用	使用者佔用	User
+内核占用	內核佔用	Kernel
+频率	頻率	Clock
+显存占用	顯示記憶體佔用	VRAM
+自动温度	自動溫度	Auto temp
+读 / 写	讀 / 寫	Read / write
+上下行	上下行	Both
+仅下载	僅下載	Down
+仅上传	僅上傳	Up
+电量	電量	Charge
+最低电量	最低電量	Lowest
+设备数量	裝置數量	Devices
+日期	日期	Date
+星期	星期	Day
+时钟	時鐘	Time
+无法更改登录启动项：	無法更改登入啟動項目：	Could not change startup setting.\s
+启动与窗口	啟動與視窗	Startup
+登录 Windows 时启动	登入 Windows 時啟動	Run at sign-in
+仅为当前用户启用，登录后静默运行到托盘。	僅為目前使用者啟用，登入後靜默執行到系統匣。	Start in the tray for this Windows account.
+手动启动时隐藏主窗口	手動啟動時隱藏主視窗	Start hidden
+从托盘图标打开 Stats。	從系統匣圖示開啟 Stats。	Open Stats from the tray icon.
+关闭窗口时最小化到托盘	關閉視窗時最小化到系統匣	Close to tray
+关闭此选项后，点击窗口关闭按钮将退出程序。	關閉此選項後，點選視窗關閉按鈕將結束程式。	Turn off to quit when closing the main window.
+所有监控数据仅在本机内存中处理。	所有監控資料僅在本機記憶體中處理。	Monitoring data stays in memory on this PC.
+ · 已选	 · 已選	 · Selected
+1 秒	1 秒	1 s
+2 秒	2 秒	2 s
+5 秒	5 秒	5 s
+应用图标	應用圖示	App icon
+系统托盘	系統匣	System tray
+托盘内容	系統匣內容	Tray icon
+单击托盘图标打开组合总览，右键可暂停采集或退出。	按一下系統匣圖示開啟組合總覽，右鍵可暫停取樣或結束。	Click for the overview. Right-click to pause or quit.
+数字 + 进度条	數字 + 進度條	Meter
+纯数字	純數字	Digits
+彩色数字	彩色數字	Tinted
+数字样式	數字樣式	Number style
+数字代表使用率百分比。下方示例展示深浅色任务栏中的效果，实际颜色自动跟随系统。	數字代表使用率百分比。下方範例展示深淺色工作列中的效果，實際顏色自動跟隨系統。	Numbers show usage in percent. The actual icon follows your taskbar theme.
+数据采集	資料取樣	Sampling
+全局采样间隔	全域取樣間隔	Sample interval
+轻量模式下，隐藏或最小化主窗口后至少间隔 2 秒。	輕量模式下，隱藏或最小化主視窗後至少間隔 2 秒。	Lite mode uses a minimum of 2 seconds while hidden or minimized.
+各模块按设定间隔显示最新样本，刷新速度受全局采样间隔和设备上报频率限制。	各模組按設定間隔顯示最新樣本，更新速度受全域取樣間隔和裝置回報頻率限制。	Module refresh rates are limited by sampling and device reporting intervals.
+任务栏模块	工作列模組	Taskbar
+托盘与采集	系統匣與取樣	Tray & data
+轻量模式	輕量模式	Lite mode
+恢复默认	恢復預設	Reset
+彩色	彩色	Color
+单色	單色	Mono
+任务栏预览	工作列預覽	Taskbar preview
+悬停查看读数，点击配置模块	停留查看讀數，點選設定模組	Hover for values, click to edit
+显示模块	顯示模組	Modules
+显示	顯示	Show\s
+请至少保留一个任务栏模块	請至少保留一個工作列模組	Keep at least one module enabled
+配置	設定	Edit\s
+上移	上移	Move up
+下移	下移	Move down
+ · 靠前的模块优先显示	 · 靠前的模組優先顯示	 · Earlier modules have priority
+紧凑读数	緊湊讀數	Compact
+图标读数	圖示讀數	Value
+芯片填充	芯片填充	Chip
+内存条	記憶體條	DIMM
+显卡面板	顯示卡面板	Board
+磁盘面板	磁碟面板	Drive
+电池电量	電池電量	Battery
+逐核负载	逐核負載	Cores
+核心热图	核心熱圖	Heatmap
+趋势图	趨勢圖	Trend
+历史柱图	歷史柱圖	History
+分段条	分段條	Bars
+圆环	圓環	Ring
+负载构成	負載構成	Split
+饼图	餅圖	Pie
+指针表	指針表	Dial
+模拟时钟	模擬時鐘	Analog
+双圆环	雙圓環	Rings
+双行读数	雙行讀數	Dual
+负载与显存	負載與顯示記憶體	VRAM + load
+样式预设	樣式預設	Presets
+读数不全，下方预设使用示例数据	讀數不全，下方預設使用範例資料	Incomplete readings. Examples shown below.
+实时	即時	Live
+示例数据	範例資料	Demo
+   ·   示例仅用于下方对比	   ·   範例僅用于下方對比	   ·   Examples for comparison only
+第二行	第二行	Second row
+悬停附加读数	停留附加讀數	Hover value
+外圈为 GPU 使用率，内圈为专用显存占用率。中心标记对应核显或独显，悬停可查看型号。	外圈為 GPU 使用率，內圈為專用顯示記憶體佔用率。中心標記對應內顯或獨顯，停留可查看型號。	Outer ring shows GPU load. Inner ring shows VRAM usage. Hover to see the model.
+最多显示列数	最多顯示列數	Max columns
+8 列	8 列	8
+16 列	16 列	16
+32 列	32 列	32
+每列代表一个逻辑处理器。超出列数时，按相邻分组显示组内最高负载。	每列代表一個邏輯處理器。超出列數時，按相鄰分組顯示組內最高負載。	Each column represents a logical processor. Groups show their busiest processor when space is limited.
+每格代表一个逻辑处理器，颜色越浓，负载越高。超过 16 个时按组显示峰值。	每格代表一個邏輯處理器，顏色越濃，負載越高。超過 16 個時按組顯示峰值。	Brighter cells mean higher load. Above 16 logical processors, cells show group peaks.
+图表宽度	圖表寬度	Chart width
+窄	窄	Small
+标准	標準	Normal
+宽	寬	Wide
+上下两侧共用同一刻度，按所选时段内的最大速率缩放。	上下兩側共用同一刻度，按所選時段內的最大速率縮放。	Both directions use the same scale, based on the peak rate in the selected range.
+精确读数	精確讀數	Show value
+悬停显示	停留顯示	On hover
+始终显示	始終顯示	Always
+青绿	青綠	Mint
+蓝色	藍色	Blue
+紫色	紫色	Purple
+金色	金色	Gold
+珊瑚	珊瑚	Coral
+跟随采样	跟隨取樣	Auto
+10 秒	10 秒	10 s
+预览卡片	預覽卡片	Preview
+未在任务栏显示	未在工作列顯示	Hidden on taskbar
+任务栏显示选项	工作列顯示選項	Taskbar options
+显示数据	顯示資料	Metric
+GPU 功耗	GPU 功耗	GPU power
+强调色	強調色	Accent
+保留一位小数	保留一位小數	One decimal place
+读数刷新间隔	讀數更新間隔	Refresh
+图表时段	圖表時段	Range
+弹出卡片	彈出卡片	Popup
+历史图表	歷史圖表	History
+高占用进程数	高佔用處理程序數	Top processes
+4 项	4 項	4
+6 项	6 項	6
+8 项	8 項	8
+排行刷新间隔	排行更新間隔	Ranking refresh
+缓存和进程统计	快取和處理程序統計	Cache and processes
+风扇和数据来源	風扇和資料來源	Fans and data source
+本地卷列表	本機卷列表	Local drives
+温度传感器列表	溫度感測器列表	Temperature sensors
+节电模式和运行时间	節電模式和執行時間	Battery saver and uptime
+显示未上报电量的设备	顯示未回報電量的裝置	Include devices without battery data
+以周一作为每周第一天	以周一作為每周第一天	Start week on Monday
+各模块的迷你趋势图	各模組的迷你趨勢圖	Mini charts
+未检测到可用的显卡。	未檢測到可用的顯示卡。	No supported GPUs detected.
+任务栏显卡	工作列顯示卡	GPU layout
+并排显示	並排顯示	Side by side
+跟随主卡	跟隨主卡	Primary only
+主卡	主卡	Primary
+显示 	顯示 	Show\s
+在任务栏显示 	在工作列顯示 	Show on taskbar ·\s
+请至少保留一张显卡	請至少保留一張顯示卡	Keep at least one GPU visible
+主卡也用于总览、托盘和悬浮窗。	主卡也用于總覽、系統匣和懸浮窗。	The primary GPU also appears in Overview, the tray and the widget.
+单击任一显卡对比全部读数，双击打开对应详情。扩展卡代表独显，带引脚的芯片代表核显。	按一下任一顯示卡對比全部讀數，按兩下開啟對應詳情。擴展卡代表獨顯，帶引腳的芯片代表內顯。	Click to compare GPUs. Double-click for details. A card represents discrete graphics and a chip represents integrated graphics.
+先前选择的设备已离线，请打开上方的显卡开关。	先前選擇的裝置已離線，請開啟上方的顯示卡開關。	The selected device is offline. Enable another GPU above.
+ 离线	 離線	 offline
+容量来源	容量來源	Volume
+容量按所选卷显示，每 10 秒检查一次。活动时间和读写速率统计整台电脑。	容量按所選卷顯示，每 10 秒檢查一次。活動時間和讀寫速率統計整臺電腦。	Capacity refreshes every 10 seconds for the selected drive. Activity and throughput are system-wide.
+活动时间和读写速率统计整台电脑。选择容量指标后可指定盘符。	活動時間和讀寫速率統計整臺電腦。選擇容量指標後可指定盤符。	Activity and throughput are system-wide. Select capacity to choose a drive.
+速率单位	速率單位	Units
+字节 / 秒	位元組 / 秒	Bytes/s
+比特 / 秒	位元 / 秒	Bits/s
+排列顺序	排列順序	Order
+下载优先	下載優先	Down first
+上传优先	上傳優先	Up first
+显示秒数	顯示秒數	Show seconds
+使用 Windows 记录的设备和最近电量。未上报电量时显示横线。	使用 Windows 記錄的裝置和最近電量。未回報電量時顯示橫線。	Uses the last battery levels reported by Windows. A dash indicates missing data.
+优先显示 CPU 温度，无法读取时显示所选 GPU 温度。	優先顯示 CPU 溫度，無法讀取時顯示所選 GPU 溫度。	Uses CPU temperature first, then the primary GPU.
+当前没有 CPU 温度读数。可在“温度与风扇”页检查传感器状态。	目前沒有 CPU 溫度讀數。可在“溫度與風扇”頁檢查感測器狀態。	No CPU temperature. Check sensors under Cooling.
+显示所有已上报转速的风扇中的最高值。	顯示所有已回報轉速的風扇中的最高值。	Shows the highest RPM reported by any fan.
+未检测到电池，任务栏显示当前供电状态。	未檢測到電池，工作列顯示目前供電狀態。	No battery detected. The taskbar shows the current power source.
+等待可用的水平主任务栏，当前使用托盘图标。	等待可用的水平主工作列，目前使用系統匣圖示。	Waiting for a horizontal primary taskbar. Using the tray.
+正在检测任务栏空位，当前使用托盘图标。	正在檢測工作列空位，目前使用系統匣圖示。	Looking for taskbar space. Using the tray.
+任务栏空间不足，已收至托盘。腾出位置后自动恢复。	工作列空間不足，已收至系統匣。騰出位置後自動恢復。	No taskbar space. Stats will return automatically when space is available.
+系统未允许嵌入，当前使用托盘图标。	系統未允許嵌入，目前使用系統匣圖示。	Windows blocked taskbar integration. Using the tray.
+任务栏图层暂时不可用，正在重试。	工作列圖層暫時不可用，正在重試。	Taskbar layer unavailable. Retrying…
+任务栏空间有限，其他项目可从托盘查看。	工作列空間有限，其他項目可從系統匣查看。	Limited space. Open the tray for more readings.
+已嵌入主任务栏右侧	已嵌入主工作列右側	Pinned to the primary taskbar
+无法嵌入任务栏，当前使用托盘图标。	無法嵌入工作列，目前使用系統匣圖示。	Taskbar integration unavailable. Using the tray.
+打开 Stats	開啟 Stats	Open Stats
+显示悬浮窗	顯示懸浮窗	Show widget
+轻量模式 · 任务栏	輕量模式 · 工作列	Lite mode · Taskbar
+Stats · 正在采样	Stats · 正在取樣	Stats · Sampling
+已暂停 · 	已暫停 · 	Paused ·\s
+   内存 	   記憶體 	   RAM\s
+温度色阶  ·  蓝 <50°C   绿 ≥50°C   黄 ≥70°C   红 ≥85°C\n仅用于比较读数，具体温限取决于设备。	溫度色階  ·  藍 <50°C   綠 ≥50°C   黃 ≥70°C   紅 ≥85°C\n僅用于比較讀數，具體溫限取決于裝置。	Blue <50°C   Green ≥50°C   Gold ≥70°C   Red ≥85°C\nFor comparison only. Device limits vary.
+采集中	取樣中	Live
+Stats 悬浮窗	Stats 懸浮窗	Stats widget
+Stats 快捷面板	Stats 快捷面板	Stats quick view
+拖动移动，双击打开主窗口	拖動移動，按兩下開啟主視窗	Drag to move. Double-click for the main window.
+关闭悬浮窗	關閉懸浮窗	Close widget
+界面语言	介面語言	Language
+跟随系统	跟隨系統	System
+重启 Stats 后生效。	重新啟動 Stats 後生效。	Changes apply after restarting Stats.
+重新启动	重新啟動	Restart
+无法重新启动，请手动退出并重新打开 Stats。	無法重新啟動，請手動結束並重新開啟 Stats。	Could not restart. Quit and reopen Stats manually.

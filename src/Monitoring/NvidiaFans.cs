@@ -53,7 +53,7 @@ namespace Stats.Monitoring
                         bool readable = nvmlDeviceGetFanControlPolicy_v2(device, index, out policy) == 0;
                         var card = sample.Gpus[i];
                         var info = new FanSensor {
-                            Id = card.Id + ":fan:" + j, GpuId = card.Id, Name = "GPU " + i + "  ·  风扇 " + (j + 1), Hardware = card.Name,
+                            Id = card.Id + ":fan:" + j, GpuId = card.Id, Name = card.Label(sample) + L.T("  ·  风扇 ") + (j + 1), Hardware = card.Name,
                             Percent = percent, Rpm = ReadFanRpm(device, index), Temperature = card.Temperature, ExternalManual = readable && policy != 0,
                             Min = bounds ? Math.Max(40, (int)min) : 40, Max = bounds ? (int)max : 100,
                             CanControl = bounds && max >= 40 && readable && manualSupported.Value
@@ -71,9 +71,9 @@ namespace Stats.Monitoring
             uint mode;
             bool read = nvmlDeviceGetFanControlPolicy_v2(device, index, out mode) == 0;
             if (read && mode == expected && (result == 0 || expected == 0)) return;
-            if (result == 4) throw new InvalidOperationException("驱动拒绝访问，请检查管理员权限。");
-            if (result == 3) throw new InvalidOperationException("此驱动不支持该调速操作。");
-            throw new InvalidOperationException("无法确认 NVIDIA 风扇模式（NVML " + result + "）。");
+            if (result == 4) throw new InvalidOperationException(L.T("驱动拒绝访问，请检查管理员权限。"));
+            if (result == 3) throw new InvalidOperationException(L.T("此驱动不支持该调速操作。"));
+            throw new InvalidOperationException(L.T("无法确认 NVIDIA 风扇模式（NVML ") + result + "）。");
         }
     }
 }

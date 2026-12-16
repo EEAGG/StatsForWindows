@@ -25,35 +25,35 @@ namespace Stats.UI
         {
             logo = Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location);
             menu = new ContextMenuStrip { ShowImageMargin = false, ShowCheckMargin = true };
-            menu.Items.Add("打开 Stats", null, delegate { main(); });
-            miniItem = new ToolStripMenuItem("显示悬浮窗", null, delegate { mini(); });
-            var liteItem = new ToolStripMenuItem("轻量模式 · 任务栏", null, delegate { lite(); });
+            menu.Items.Add(L.T("打开 Stats"), null, delegate { main(); });
+            miniItem = new ToolStripMenuItem(L.T("显示悬浮窗"), null, delegate { mini(); });
+            var liteItem = new ToolStripMenuItem(L.T("轻量模式 · 任务栏"), null, delegate { lite(); });
             menu.Items.Add(liteItem);
             menu.Opening += delegate { liteItem.Checked = liteVisible(); };
             menu.Items.Add(miniItem);
-            menu.Items.Add("温度与风扇", null, delegate { cooling(); });
-            menu.Opening += delegate { miniItem.Text = miniVisible() ? "隐藏悬浮窗" : "显示悬浮窗"; };
-            pauseItem = new ToolStripMenuItem("暂停采集", null, delegate { pause(); });
+            menu.Items.Add(L.T("温度与风扇"), null, delegate { cooling(); });
+            menu.Opening += delegate { miniItem.Text = miniVisible() ? L.T("隐藏悬浮窗") : L.T("显示悬浮窗"); };
+            pauseItem = new ToolStripMenuItem(L.T("暂停采集"), null, delegate { pause(); });
             menu.Items.Add(pauseItem);
-            menu.Items.Add("设置", null, delegate { settings(); });
+            menu.Items.Add(L.T("设置"), null, delegate { settings(); });
             menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add("退出 Stats", null, delegate { quit(); });
-            icon = new NotifyIcon { Text = "Stats · 正在采样", Icon = logo, ContextMenuStrip = menu, Visible = true };
+            menu.Items.Add(L.T("退出 Stats"), null, delegate { quit(); });
+            icon = new NotifyIcon { Text = L.T("Stats · 正在采样"), Icon = logo, ContextMenuStrip = menu, Visible = true };
             icon.MouseClick += delegate(object sender, MouseEventArgs e) { if (e.Button == MouseButtons.Left) togglePanel(); };
             icon.MouseDoubleClick += delegate(object sender, MouseEventArgs e) { if (e.Button == MouseButtons.Left) main(); };
         }
 
         public void ShowMenu() { menu.Show(Cursor.Position); }
-        public void Warn(string text) { icon.ShowBalloonTip(6000, "Stats · 风扇控制", text, ToolTipIcon.Warning); }
+        public void Warn(string text) { icon.ShowBalloonTip(6000, L.T("Stats · 风扇控制"), text, ToolTipIcon.Warning); }
 
         public void Update(History history, Preferences prefs, bool paused)
         {
             string metric = prefs.Tray;
-            pauseItem.Text = paused ? "继续采集" : "暂停采集";
+            pauseItem.Text = paused ? L.T("继续采集") : L.T("暂停采集");
             Reading s = history.Latest;
             if (s == null) return;
             double? gpu = history.Gpu == null ? null : history.Gpu.Load;
-            string tip = (paused ? "已暂停 · " : "") + "CPU " + Display.Percent(s.Cpu) + (s.CpuTemperature.HasValue ? " " + Display.Temperature(s.CpuTemperature) : "") + "   内存 " + Display.Percent(s.Memory)
+            string tip = (paused ? L.T("已暂停 · ") : "") + "CPU " + Display.Percent(s.Cpu) + (s.CpuTemperature.HasValue ? " " + Display.Temperature(s.CpuTemperature) : "") + L.T("   内存 ") + Display.Percent(s.Memory)
                 + "   GPU " + Display.Percent(gpu) + "\n↓ " + Display.Rate(s.Download) + "   ↑ " + Display.Rate(s.Upload);
             icon.Text = tip.Length <= 63 ? tip : tip.Substring(0, 63);
             double? reading = metric == "Cpu" ? s.Cpu : metric == "Gpu" ? gpu : metric == "Memory" ? s.Memory : null;

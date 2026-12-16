@@ -26,7 +26,7 @@ namespace Stats.Monitoring
             if (paused || stop) return;
             var command = new FanCommand { Id = id, Percent = percent, IssuedAt = Sampler.Now };
             if (Interlocked.CompareExchange(ref requested, command, null) != null)
-                ReportFan("上一个操作仍在处理中，请稍后重试。");
+                ReportFan(L.T("上一个操作仍在处理中，请稍后重试。"));
             wake.Set();
         }
         void ReportFan(string message)
@@ -66,7 +66,7 @@ namespace Stats.Monitoring
                     {
                         if (sampler != null)
                         {
-                            sampler.Fans.RestoreAll("（暂停采集）");
+                            sampler.Fans.RestoreAll(L.T("（暂停采集）"));
                             fanMayBeManual = sampler.Fans.Active;
                         }
                         wake.WaitOne(sampler != null && sampler.Fans.Active ? 1000 : Timeout.Infinite);
@@ -75,14 +75,14 @@ namespace Stats.Monitoring
                     int revision = Volatile.Read(ref generation);
                     double start = Sampler.Now;
                     if (sampler != null && sampler.Fans.Active && start - last > 3)
-                        sampler.Fans.RestoreAll(pending ? "（界面未响应）" : "（采集中断）");
+                        sampler.Fans.RestoreAll(pending ? L.T("（界面未响应）") : L.T("（采集中断）"));
                     if (!pending)
                     {
                         try
                         {
                             if (sampler == null) { sampler = new Sampler(); sampler.Fans.Notify = ReportFan; }
                             bool gap = active != revision || start - last > 12;
-                            if (gap) { sampler.Fans.RestoreAll("（采集中断）"); sampler.ResetBaseline(); }
+                            if (gap) { sampler.Fans.RestoreAll(L.T("（采集中断）")); sampler.ResetBaseline(); }
                             var command = Interlocked.Exchange(ref requested, null);
                             if (paused || stop || revision != Volatile.Read(ref generation)) continue;
                             if (command != null && command.Percent.HasValue) fanMayBeManual = true;
@@ -105,7 +105,7 @@ namespace Stats.Monitoring
                             // Keep live driver handles until a failed restore has succeeded.
                             if (sampler != null)
                             {
-                                sampler.Fans.RestoreAll("（采集失败）");
+                                sampler.Fans.RestoreAll(L.T("（采集失败）"));
                                 fanMayBeManual = sampler.Fans.Active;
                                 if (!fanMayBeManual) { sampler.Dispose(); sampler = null; }
                             }

@@ -34,6 +34,7 @@ namespace Stats.Monitoring
         readonly HardwareSensors hardware;
         internal readonly FanRegulator Fans = new FanRegulator();
         readonly string cpuName;
+        readonly HardwareProfile profile = new HardwareProfile();
         ProcessCounters processes;
         List<AppUsage> lastApps;
         double appsTime;
@@ -44,7 +45,7 @@ namespace Stats.Monitoring
         public Sampler()
         {
             const string key = @"HKEY_LOCAL_MACHINE\HARDWARE\DESCRIPTION\System\CentralProcessor\0";
-            cpuName = ((string)Registry.GetValue(key, "ProcessorNameString", "处理器") ?? "处理器").Trim();
+            cpuName = ((string)Registry.GetValue(key, "ProcessorNameString", L.T("处理器")) ?? L.T("处理器")).Trim();
             int mhz = Convert.ToInt32(Registry.GetValue(key, "~MHz", 0));
             counters = new SystemCounters(mhz);
             graphics = new GraphicsMeter();
@@ -70,7 +71,7 @@ namespace Stats.Monitoring
 
         public Reading Sample(bool includeProcesses, FanCommand command = null, Func<bool> cancelled = null, int rankingSeconds = 0)
         {
-            var sample = new Reading { Time = Now, LocalTime = DateTime.Now, CpuName = cpuName,
+            var sample = new Reading { Time = Now, LocalTime = DateTime.Now, CpuName = cpuName, Profile = profile,
                 Uptime = TimeSpan.FromMilliseconds(GetTickCount64()) };
             long idle, kernel, user;
             if (GetSystemTimes(out idle, out kernel, out user))
@@ -135,7 +136,7 @@ namespace Stats.Monitoring
         {
             PowerStatus power;
             if (!GetSystemPowerStatus(out power)) return;
-            sample.Power = power.Line == 1 ? "交流电源" : power.Line == 0 ? "电池供电" : "未知电源";
+            sample.Power = power.Line == 1 ? L.T("交流电源") : power.Line == 0 ? L.T("电池供电") : L.T("未知电源");
             sample.HasBattery = power.Flags == 255 ? power.Percent <= 100 : (power.Flags & 128) == 0;
             if (sample.HasBattery && power.Percent <= 100) sample.Charge = power.Percent;
             sample.Charging = sample.HasBattery && power.Flags != 255 && (power.Flags & 8) != 0;
@@ -162,7 +163,7 @@ namespace Stats.Monitoring
 
         public void Dispose()
         {
-            for (int i = 0; i < 3 && Fans.Active; i++) Fans.RestoreAll("（程序退出）");
+            for (int i = 0; i < 3 && Fans.Active; i++) Fans.RestoreAll(L.T("（程序退出）"));
             hardware.Dispose();
             counters.Dispose();
             graphics.Dispose();

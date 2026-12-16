@@ -74,7 +74,7 @@ namespace Stats.Monitoring
         {
             for (int i = 0; i < devices.Count; i++)
             {
-                var gpu = new GraphicsCard { Id = "nv:" + i, Name = cards[i].Name, Source = "NVIDIA NVML",
+                var gpu = new GraphicsCard { Id = "nv:" + i, Name = cards[i].Name, Vendor = 0x10de, Integrated = false, Source = "NVIDIA NVML",
                     Location = cards[i].Location, DeviceKey = cards[i].DeviceKey };
                 IntPtr device = devices[i];
                 Utilization usage;
@@ -119,7 +119,7 @@ namespace Stats.Monitoring
                 string model = string.Format("dx-{0:X4}-{1:X4}-{2:X8}-", adapter.Vendor, adapter.Device, adapter.Subsystem);
                 int ordinal = adapters.Count(a => a.DeviceKey.StartsWith(model, StringComparison.Ordinal));
                 adapters.Add(new GraphicsCard { Name = adapter.Name.Trim(), Id = adapter.Key, DeviceKey = model + ordinal,
-                    Source = "Windows WDDM", MemoryTotal = adapter.Dedicated.ToUInt64() });
+                    Vendor = adapter.Vendor, Integrated = Dxgi.IntegratedFlag(adapter), Luid = ((ulong)adapter.High << 32) | adapter.Low, Source = "Windows WDDM", MemoryTotal = adapter.Dedicated.ToUInt64() });
             }
             if (engines == IntPtr.Zero && dedicated == IntPtr.Zero && (adapters.Count != 0 || nvidia.Count == 0))
             {
@@ -177,13 +177,14 @@ namespace Stats.Monitoring
                 foreach (string name in memory.Keys)
                 {
                     int end = name.IndexOf("_phys_", StringComparison.OrdinalIgnoreCase);
-                    if (end > 0) adapters.Add(new GraphicsCard { Id = name.Substring(0, end), Name = "显示适配器", Source = "Windows WDDM" });
+                    if (end > 0) adapters.Add(new GraphicsCard { Id = name.Substring(0, end), Name = L.T("显示适配器"), Source = "Windows WDDM" });
                 }
             }
             foreach (var adapter in adapters)
             {
-                var gpu = new GraphicsCard { Id = adapter.Id, DeviceKey = adapter.DeviceKey, Name = adapter.Name, Source = adapter.Source, MemoryTotal = adapter.MemoryTotal };
+                var gpu = new GraphicsCard { Id = adapter.Id, DeviceKey = adapter.DeviceKey, Name = adapter.Name, Vendor = adapter.Vendor, Integrated = adapter.Integrated, Source = adapter.Source, MemoryTotal = adapter.MemoryTotal };
                 double value;
+                gpu.Temperature = Dxgi.Temperature(adapter.Luid);
                 if (memory.TryGetValue(adapter.Id + "_phys_0", out value)) gpu.MemoryUsed = value;
                 if (usage.TryGetValue(adapter.Id, out value)) gpu.Load = value;
                 else if (instances.Count > 0 && gpu.MemoryUsed.HasValue) gpu.Load = 0;
@@ -213,6 +214,60 @@ namespace Stats.Monitoring
         static Delegate Method(IntPtr obj, int slot, Type signature)
         {
             return Marshal.GetDelegateForFunctionPointer(Marshal.ReadIntPtr(Marshal.ReadIntPtr(obj), slot * IntPtr.Size), signature);
+        }
+
+        [StructLayout(LayoutKind.Sequential)] struct OpenAdapter { public ulong Luid; public uint Handle; }
+        [StructLayout(LayoutKind.Sequential)] struct QueryInfo { public uint Handle, Type; public IntPtr Data; public uint Size; }
+        [DllImport("gdi32.dll")] static extern int D3DKMTOpenAdapterFromLuid(ref OpenAdapter adapter);
+        [DllImport("gdi32.dll")] static extern int D3DKMTQueryAdapterInfo(ref QueryInfo info);
+        [DllImport("gdi32.dll")] static extern int D3DKMTCloseAdapter(ref uint handle);
+        internal static double? Temperature(ulong luid)
+        {
+            if (luid == 0) return null;
+            var adapter = new OpenAdapter { Luid = luid };
+            if (D3DKMTOpenAdapterFromLuid(ref adapter) != 0) return null;
+            try
+            {
+                // WDDM 2.4 D3DKMT_ADAPTER_PERFDATA (x64), first physical node.
+                var query = new QueryInfo { Handle = adapter.Handle, Type = 62, Size = 64, Data = Marshal.AllocHGlobal(64) };
+                try
+                {
+                    Marshal.WriteInt32(query.Data, 0, 0);
+                    Marshal.WriteInt32(query.Data, 56, 0);
+                    if (D3DKMTQueryAdapterInfo(ref query) != 0) return null;
+                    int tenths = Marshal.ReadInt32(query.Data, 56);
+                    if (tenths > 0 && tenths <= 1300) return tenths / 10.0;
+                }
+                finally { Marshal.FreeHGlobal(query.Data); }
+            }
+            finally { D3DKMTCloseAdapter(ref adapter.Handle); }
+            return null;
+        }
+        [DllImport("dxcore.dll")] static extern int DXCoreCreateAdapterFactory(ref Guid iid, out IntPtr factory);
+        [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate int ByLuid(IntPtr factory, ref ulong luid, ref Guid iid, out IntPtr adapter);
+        [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate int Property(IntPtr adapter, uint property, UIntPtr size, out byte value);
+        internal static bool? IntegratedFlag(Description desc)
+        {
+            IntPtr factory = IntPtr.Zero, adapter = IntPtr.Zero;
+            try
+            {
+                Guid factoryId = new Guid("78ee5945-c36e-4b13-a669-005dd11c0f06");
+                Guid adapterId = new Guid("f0db4c7f-fe5a-42a2-bd62-f2a6cf6fc83e");
+                if (DXCoreCreateAdapterFactory(ref factoryId, out factory) < 0) return null;
+                ulong luid = ((ulong)desc.High << 32) | desc.Low;
+                if (((ByLuid)Method(factory, 4, typeof(ByLuid)))(factory, ref luid, ref adapterId, out adapter) < 0) return null;
+                byte flag;
+                // IDXCoreAdapter::GetProperty(IsIntegrated). Dedicated memory is not a reliable proxy.
+                if (((Property)Method(adapter, 6, typeof(Property)))(adapter, 12, new UIntPtr(1), out flag) >= 0) return flag != 0;
+            }
+            catch (DllNotFoundException) { }
+            catch (EntryPointNotFoundException) { }
+            finally
+            {
+                if (adapter != IntPtr.Zero) Marshal.Release(adapter);
+                if (factory != IntPtr.Zero) Marshal.Release(factory);
+            }
+            return null;
         }
 
         internal static IEnumerable<Description> Enumerate()

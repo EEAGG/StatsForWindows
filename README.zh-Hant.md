@@ -4,7 +4,7 @@
 
 在 Windows 工作列上同時查看每張顯示卡的負載、CPU 溫度、記憶體和網速。支援 Windows 10 / 11 x64。
 
-**[下載 v1.7.0 免安裝版](https://github.com/EEAGG/StatsForWindows/releases/download/v1.7.0/Stats-1.7.0-x64.zip)**　·　[版本說明與校驗值](https://github.com/EEAGG/StatsForWindows/releases/tag/v1.7.0)　·　[從原始碼建置](#從原始碼建置)
+**[下載 v1.8.0 免安裝版](https://github.com/EEAGG/StatsForWindows/releases/download/v1.8.0/Stats-1.8.0-x64.zip)**　·　[版本說明與校驗值](https://github.com/EEAGG/StatsForWindows/releases/tag/v1.8.0)　·　[從原始碼建置](#從原始碼建置)
 
 ![深色與淺色工作列](docs/images/Taskbar.png)
 
@@ -61,6 +61,16 @@
 | 查看歷史 | 切換最近 1、5 或 15 分鐘。將滑鼠移到詳情圖表上查看對應時間的數值。 |
 | 暫停或繼續取樣 | 按一下暫停按鈕、使用系統匣右鍵菜單，或在主視窗按 `Ctrl + 空格`。恢復時重新建立取樣基線，曲線會保留間斷。 |
 | 隱藏或結束 | 預設關閉主視窗會隱藏到系統匣。也可按 `Esc` 隱藏，搜索框有焦點時除外。右鍵系統匣圖示選「結束 Stats」可完全結束。 |
+
+## 更新與 GitHub（自 v1.8.0 起）
+
+從 v1.7.0 或更早版本升級時，請先結束 Stats，手動下載並解壓縮 v1.8.0。之後即可在應用程式內升級。
+
+![更新設定](docs/images/Updates-zh-Hant.png)
+
+在 **設定 → 更新** 中可手動檢查版本、檢視版本說明、造訪專案首頁或關閉自動檢查。預設在啟動約 20 秒後及此後每 6 小時查詢 GitHub 最新正式版。同一版本只顯示一次系統匣提醒。檢查無需登入，不會傳送監控資料。
+
+確認「下載並重新啟動」後，Stats 會驗證免安裝套件的 SHA-256 和程式版本，在原目錄備份並替換 `Stats.exe`。個人設定會保留，目前的監控歷史會清空。手動調速時請先恢復自動控制。若目錄無法寫入，可從版本說明下載免安裝套件。
 
 ## 輕量模式
 
@@ -165,4 +175,4 @@
 
 測試不會向真實風扇發送調速命令。`-Preview` 生成 `obj\previews\Card-*.png` 等預覽。`CoolingSimulation.png` 使用模擬資料。其他預覽可能包含本機處理程序名、PID 和網路卡資訊，請在分享前檢查。
 
-`-Package` 沿用 `dist\Stats-1.1-x64\Stats.exe` 作為本機啟動路徑。使用 `-Package -Versioned` 或原路徑的程式正在執行時，新版單獨放在 `dist\Stats-1.7.0-x64\Stats.exe`。兩種情況均生成 `dist\Stats-1.7.0-x64.zip`，包內包含程式、本文和第三方授權條款。
+`-Package` 沿用 `dist\Stats-1.1-x64\Stats.exe` 作為本機啟動路徑。使用 `-Package -Versioned` 或原路徑的程式正在執行時，新版單獨放在 `dist\Stats-1.8.0-x64\Stats.exe`。兩種情況均生成 `dist\Stats-1.8.0-x64.zip`，包內包含程式、本文和第三方授權條款。

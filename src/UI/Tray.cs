@@ -15,13 +15,15 @@ namespace Stats.UI
         readonly Icon logo;
         readonly ContextMenuStrip menu;
         readonly ToolStripMenuItem pauseItem, miniItem;
+        readonly ToolStripMenuItem updateItem;
+        bool updateBalloon;
         string lastKey;
         bool light;
         double themeCheck;
         Icon current;
         [DllImport("user32.dll")] static extern bool DestroyIcon(IntPtr icon);
 
-        public Tray(Action togglePanel, Action main, Action mini, Action pause, Action settings, Action quit, Func<bool> miniVisible, Action lite, Func<bool> liteVisible, Action cooling)
+        public Tray(Action togglePanel, Action main, Action mini, Action pause, Action settings, Action quit, Func<bool> miniVisible, Action lite, Func<bool> liteVisible, Action cooling, Action updates)
         {
             logo = Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location);
             menu = new ContextMenuStrip { ShowImageMargin = false, ShowCheckMargin = true };
@@ -36,15 +38,26 @@ namespace Stats.UI
             pauseItem = new ToolStripMenuItem(L.T("暂停采集"), null, delegate { pause(); });
             menu.Items.Add(pauseItem);
             menu.Items.Add(L.T("设置"), null, delegate { settings(); });
+            updateItem = new ToolStripMenuItem(L.T("更新"), null, delegate { updates(); });
+            menu.Items.Add(updateItem);
+            menu.Items.Add("GitHub", null, delegate { ReleaseUpdates.Open(ReleaseUpdates.Home); });
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add(L.T("退出 Stats"), null, delegate { quit(); });
             icon = new NotifyIcon { Text = L.T("Stats · 正在采样"), Icon = logo, ContextMenuStrip = menu, Visible = true };
+            icon.BalloonTipClicked += delegate { if (updateBalloon) updates(); };
             icon.MouseClick += delegate(object sender, MouseEventArgs e) { if (e.Button == MouseButtons.Left) togglePanel(); };
             icon.MouseDoubleClick += delegate(object sender, MouseEventArgs e) { if (e.Button == MouseButtons.Left) main(); };
         }
 
         public void ShowMenu() { menu.Show(Cursor.Position); }
-        public void Warn(string text) { icon.ShowBalloonTip(6000, L.T("Stats · 风扇控制"), text, ToolTipIcon.Warning); }
+        public void NotifyUpdate(Version version, bool notify)
+        {
+            updateItem.Text = version == null ? L.T("更新") : L.T("发现新版") + "  v" + version;
+            if (!notify) return;
+            updateBalloon = true;
+            icon.ShowBalloonTip(7000, "Stats  ·  v" + version, L.T("发现新版，点击查看更新。"), ToolTipIcon.Info);
+        }
+        public void Warn(string text) { updateBalloon = false; icon.ShowBalloonTip(6000, L.T("Stats · 风扇控制"), text, ToolTipIcon.Warning); }
 
         public void Update(History history, Preferences prefs, bool paused)
         {

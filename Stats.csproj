@@ -27,6 +27,7 @@
     <Reference Include="System.Core" />
     <Reference Include="System.Drawing" />
     <Reference Include="System.Xml" />
+    <Reference Include="System.IO.Compression" />
     <Reference Include="System.Management" />
     <Reference Include="UIAutomationClient" />
     <Reference Include="UIAutomationTypes" />

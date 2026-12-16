@@ -42,6 +42,7 @@ internal static class Tests
             TestTaskbarLayout();
             TestCooling();
             TestPreferences();
+            TestUpdates();
             var history = TestSampling();
             var app = Program.CreateApp();
             if (args.Contains("--taskbar")) TestTaskbar(history);
@@ -123,6 +124,23 @@ internal static class Tests
                 Check(Descendants<TextBlock>(w.Body).Any(t => t.Text.Contains(L.T("界面语言"))), "Language selection");
                 Descendants<RadioButton>(w.Body).Single(b => "English".Equals(b.Content)).IsChecked = true;
                 Check(Preferences.Read(path).Language == "en", "Language selector saves the choice");
+                w.ShowUpdates();
+                Render(w.Root, output + "Updates", 960, 680);
+                Check(Descendants<Button>(w.Body).Any(b => L.T("检查更新").Equals(b.Content)) &&
+                    Descendants<Button>(w.Body).Any(b => L.T("访问项目主页").Equals(b.Content)), "Update controls");
+                int reminders = 0;
+                w.ReleaseChecked += (version, notify) => { if (notify) reminders++; };
+                var future = new Version(ReleaseUpdates.Current.Major + 1, 0, 0);
+                p.AutoCheck = false;
+                w.ApplyRelease(future, false);
+                p.AutoCheck = true;
+                w.ApplyRelease(future, true);
+                Check(reminders == 0 && w.UpdateBadge.Visibility == Visibility.Visible, "Manual and disabled checks");
+                w.ApplyRelease(future, false);
+                w.ApplyRelease(future, false);
+                Check(reminders == 1 && Preferences.Read(path).Notified == future.ToString(), "One reminder per release");
+                w.ApplyRelease(ReleaseUpdates.Current, false);
+                Check(w.UpdateBadge.Visibility == Visibility.Collapsed, "Clear update badge");
                 w.Exiting = true; w.Close();
                 if (!gallery) continue;
                 TestMultiGpu();
@@ -279,6 +297,17 @@ internal static class Tests
         Check(!fan.Regulator.Active && fan.Resets == 11, "Do not continue manual control with stale sensor data");
     }
 
+    static void TestUpdates()
+    {
+        string prefix = ReleaseUpdates.Home + "/releases/tag/";
+        Check(ReleaseUpdates.ParseRelease(prefix + "v1.10.0") > new Version(1, 9, 9), "Numeric release order");
+        foreach (string bad in new[] { null, prefix + "v1.9.0-beta", prefix + "v1.02.3", prefix + "v1.2.3/extra",
+            "https://example.org/releases/tag/v2.0.0", prefix + "v1.2", prefix + "v2.0.0?x=y" })
+            Check(ReleaseUpdates.ParseRelease(bad) == null, "Reject unexpected release redirect");
+        try { ReleaseUpdates.Verify(new byte[] { 42 }, "bad checksum", "Stats.zip"); throw new Exception("Bad digest accepted"); }
+        catch (InvalidDataException) { checks++; }
+        Check(new Preferences().AutoCheck, "Automatic checks default on");
+    }
     static void TestPreferences()
     {
         string path = Path.Combine(Path.GetFullPath("obj"), Guid.NewGuid().ToString("N") + ".ini");
@@ -288,6 +317,7 @@ internal static class Tests
             var p = new Preferences { Interval = 2, Tray = "Gpu", Range = 300, StartHidden = true, Lite = true, ToTray = false, GpuId = "nv:1" };
             Check(p.Modules.Count == 10 && p.Modules.Count(m => m.Enabled) == 6 && !p.Find("Overview").Enabled,
                 "Fresh configurations do not duplicate CPU and RAM in the overview");
+            p.AutoCheck = false; p.Notified = "1.9.0";
             p.Monochrome = true; p.Modules.Reverse(); p.Modules[0].Enabled = true;
             p.Modules.Last().Style = TileStyle.Graph;
             p.Badge = TrayStyle.Accent;
@@ -299,6 +329,7 @@ internal static class Tests
             p.Find("Memory").Style = TileStyle.Dial;
             p.Save(path); p.Interval = 5; p.Save(path);
             var q = Preferences.Read(path);
+            Check(!q.AutoCheck && q.Notified == "1.9.0", "Persist update settings");
             Check(q.Badge == p.Badge && string.Join(",", p.Modules) == string.Join(",", q.Modules), "All module details persist");
             var old = Module.Parse("Network:1:Icon,Overview:0:Icon,Memory:1:Value,Cpu:1:Graph");
             Check(old[0].Style == TileStyle.Compact && old[0].Id == "Network" && !old[1].Enabled && old[1].Style == TileStyle.Compact &&

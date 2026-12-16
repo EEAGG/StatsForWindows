@@ -203,11 +203,11 @@ namespace Stats
         }
         FrameworkElement SettingsPage()
         {
-            var tabs = Ui.Segments(new[] { L.T("任务栏模块"), L.T("托盘与采集"), L.T("启动与窗口") }, settingsTab, OpenSettingsTab);
+            var tabs = Ui.Segments(new[] { L.T("任务栏模块"), L.T("托盘与采集"), L.T("启动与窗口"), L.T("更新") }, settingsTab, OpenSettingsTab);
             tabs.Background = Ui.Color("Surface"); tabs.HorizontalAlignment = HorizontalAlignment.Left;
             liteSwitch = Named(Switch(prefs.Lite, _ => ToggleLite()), L.T("轻量模式"));
             var header = Ui.Pair(tabs, Ui.Row(Ui.Label(L.T("轻量模式"), 13, "Text", true).Gap(0, 0, 10), liteSwitch));
-            return Ui.Stack(header.Gap(0, 0, 0, 13), settingsTab == 0 ? TaskbarOptions() : settingsTab == 1 ? TrayOptions() : StartupOptions());
+            return Ui.Stack(header.Gap(0, 0, 0, 13), settingsTab == 0 ? TaskbarOptions() : settingsTab == 1 ? TrayOptions() : settingsTab == 2 ? StartupOptions() : UpdatesPage());
         }
         FrameworkElement TaskbarOptions()
         {

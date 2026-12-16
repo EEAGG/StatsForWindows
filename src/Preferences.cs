@@ -153,6 +153,8 @@ namespace Stats
         public static string FileName { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "StatsForWindows", "preferences.ini"); } }
         public int Interval = 1, Range = 60;
         public string Language = "auto";
+        public bool AutoCheck = true;
+        public string Notified;
         public string Tray = "Cpu", GpuId;
         public TrayStyle Badge;
         public bool ToTray = true, StartHidden, Lite;
@@ -173,6 +175,8 @@ namespace Stats
                     string value = pair[1];
                     switch (pair[0])
                     {
+                        case "AutoCheck": p.AutoCheck = value != "False"; break;
+                        case "Notified": p.Notified = value; break;
                         case "Language": if (L.Options.Contains(value)) p.Language = value; break;
                         case "Interval": if (value == "1" || value == "2" || value == "5") p.Interval = int.Parse(value); break;
                         case "Range": if (value == "60" || value == "300" || value == "900") p.Range = int.Parse(value); break;
@@ -195,7 +199,7 @@ namespace Stats
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             string temp = path + ".tmp";
-            File.WriteAllLines(temp, new[] { "Language=" + Language, "Interval=" + Interval, "Range=" + Range, "Tray=" + Tray,
+            File.WriteAllLines(temp, new[] { "AutoCheck=" + AutoCheck, "Notified=" + Notified, "Language=" + Language, "Interval=" + Interval, "Range=" + Range, "Tray=" + Tray,
                 "GpuId=" + GpuId, "ToTray=" + ToTray, "StartHidden=" + StartHidden, "Lite=" + Lite,
                 "Modules=" + string.Join(",", Modules), "Monochrome=" + Monochrome, "Badge=" + Badge });
             if (File.Exists(path)) File.Replace(temp, path, null); else File.Move(temp, path);

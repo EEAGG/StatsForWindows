@@ -4,7 +4,7 @@
 
 Track every GPU alongside CPU temperature, memory and network traffic on the Windows taskbar. Runs on Windows 10 and 11 x64 with .NET Framework 4.8.
 
-**[Download v1.7.0 portable](https://github.com/EEAGG/StatsForWindows/releases/download/v1.7.0/Stats-1.7.0-x64.zip)** · [Release notes and SHA-256](https://github.com/EEAGG/StatsForWindows/releases/tag/v1.7.0) · [Build from source](#build-from-source)
+**[Download v1.8.0 portable](https://github.com/EEAGG/StatsForWindows/releases/download/v1.8.0/Stats-1.8.0-x64.zip)** · [Release notes and SHA-256](https://github.com/EEAGG/StatsForWindows/releases/tag/v1.8.0) · [Build from source](#build-from-source)
 
 ![Light and dark taskbar layouts](docs/images/Taskbar.png)
 
@@ -42,6 +42,16 @@ Hover for a precise reading, click for a popup or double-click to open details. 
 ![Ten CPU presets](docs/images/CPU-Presets.png)
 
 These screenshots use simulated data. This independent C# and WPF project takes inspiration from [exelban/stats](https://github.com/exelban/stats).
+
+## Updates and GitHub (v1.8.0 and later)
+
+Coming from v1.7.0 or earlier? Quit Stats, then download and extract v1.8.0 manually. Future updates are available in the app.
+
+![Update settings](docs/images/Updates-en.png)
+
+Use **Settings → Updates** to check manually, read release notes, open the repository or turn off automatic checks. By default, Stats checks GitHub for the latest stable release about 20 seconds after launch and every six hours thereafter. It sends one tray notification per new version. Checks require no login and send no monitoring data.
+
+After confirmation, Stats verifies the ZIP’s SHA-256 and executable version, backs up and replaces `Stats.exe` in place, then restarts. Settings persist but session history resets. Restore automatic fan control before updating. If the folder is read-only, download the portable package from the release notes.
 
 ## Everyday controls
 

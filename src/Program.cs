@@ -78,7 +78,8 @@ namespace Stats
             panel = new Widget(history, prefs, false, Open, main.TogglePaused, ToggleMini);
             mini = new Widget(history, prefs, true, Open, main.TogglePaused, ToggleMini);
             tray = new Tray(() => panel.ToggleQuick(main.Paused, fromTray: true), () => Open("Overview"), ToggleMini, main.TogglePaused,
-                () => Open("Settings"), Exit, () => mini.IsVisible, main.ToggleLite, () => preferences.Lite, () => Open("Cooling"));
+                () => Open("Settings"), Exit, () => mini.IsVisible, main.ToggleLite, () => preferences.Lite, () => Open("Cooling"),
+                () => { Open("Settings"); main.ShowUpdates(); });
             strip = new TaskbarStrip(history, prefs, cell => panel.ToggleQuick(main.Paused, false, cell.Id, cell.Adapter), tray.ShowMenu, cell =>
             {
                 string id = cell.Id;
@@ -88,6 +89,9 @@ namespace Stats
             });
             strip.StatusChanged += main.SetLiteStatus;
             loop = new MonitorLoop(app.Dispatcher, prefs.Interval, OnSample, main.Error);
+            main.FanBusy = () => loop.FanMayBeManual;
+            main.ReleaseChecked += tray.NotifyUpdate;
+            main.UpdateBadge.Click += delegate { main.ShowUpdates(); };
             main.FanRequested += loop.RequestFan;
             loop.FanMessage += message =>
             {
@@ -127,6 +131,7 @@ namespace Stats
         {
             strip.Update(preferences.Lite, main.Paused);
             loop.Start(!hidden);
+            main.StartUpdates();
             UpdateDemand();
             if (!hidden) Open(null);
         }
@@ -178,6 +183,7 @@ namespace Stats
         public void Dispose()
         {
             exiting = true;
+            main.StopUpdates();
             loop.Dispose(); strip.Dispose(); tray.Dispose();
             if (userExit && loop.FanMayBeManual)
                 System.Windows.Forms.MessageBox.Show(L.T("退出时无法确认风扇已恢复自动控制。请立即检查风扇及温度，必要时重启电脑。"),

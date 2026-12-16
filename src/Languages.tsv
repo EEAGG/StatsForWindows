@@ -481,3 +481,19 @@ Stats 快捷面板	Stats 快捷面板	Stats quick view
 重启 Stats 后生效。	重新啟動 Stats 後生效。	Changes apply after restarting Stats.
 重新启动	重新啟動	Restart
 无法重新启动，请手动退出并重新打开 Stats。	無法重新啟動，請手動結束並重新開啟 Stats。	Could not restart. Quit and reopen Stats manually.
+更新	更新	Updates
+检查更新	檢查更新	Check now
+下载并重启	下載並重新啟動	Update & restart
+版本说明	版本說明	Release notes
+自动检查更新	自動檢查更新	Check automatically
+启动后和每 6 小时查询 GitHub 正式版。仅在确认后下载。	啟動後和每 6 小時查詢 GitHub 正式版。確認後才會下載。	Check GitHub for stable releases at startup and every 6 hours. Downloads require confirmation.
+访问项目主页	前往專案首頁	Open repository
+发现新版	發現新版本	Update available
+尚未检查更新	尚未檢查更新	Not checked yet
+正在检查更新…	正在檢查更新…	Checking for updates…
+已是最新版本	已是最新版本	You’re up to date
+检查失败，请检查网络或打开版本说明。	檢查失敗，請檢查網路或開啟版本說明。	Check failed. Check your connection or open the release notes.
+从 GitHub 下载并校验更新，备份当前程序后重启。保留个人设置，清空本次监控历史。	從 GitHub 下載並驗證更新，備份目前程式後重新啟動。保留個人設定，清除本次監控記錄。	Download and verify the GitHub release, back up Stats and restart? Your settings will be kept. Session history will be cleared.
+正在下载并校验…	正在下載並驗證…	Downloading and verifying…
+升级未完成。请检查网络、文件权限或从版本说明下载便携包。	更新未完成。請檢查網路、檔案權限或從版本說明下載免安裝版。	Update incomplete. Check connectivity and folder permissions or download the ZIP from the release notes.
+发现新版，点击查看更新。	發現新版本，按一下查看更新。	A new version is available. Click to review it.

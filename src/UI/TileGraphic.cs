@@ -109,7 +109,7 @@ namespace Stats.UI
             }
             Glyph.Draw(dc, id, color, side < 17 ? 2.45 : 2.05, new Rect(x - side / 2, y - side / 2, side, side));
         }
-        internal void Draw(TaskbarTiles.Cell c, TileReadout t, History history, int width)
+        internal void Draw(TaskbarTiles.Cell c, TileReadout t, History history, int width, bool mono, bool light)
         {
             double level = Measures.Clamp(t.Level ?? 0);
             adapter = c.Model == null ? null : c;
@@ -137,7 +137,14 @@ namespace Stats.UI
                 case TileStyle.Bar:
                     Symbol(c.Id, 14, 19, 20, accent);
                     Segments(28, 12, 35, 14, 10, level, 1); break;
-                case TileStyle.Ring: Donut(c.Id, 21, level, t.Kernel, accent); break;
+                case TileStyle.Ring:
+                    if (!mono && c.Id == "Memory" && t.MemoryParts != null)
+                    {
+                        MemoryChart.Paint(dc, new Point(21, 19), 13.5, 3.5, track, t.MemoryParts, light);
+                        Symbol(c.Id, 21, 19, 17, ink);
+                    }
+                    else Donut(c.Id, 21, level, t.Kernel, accent);
+                    break;
                 case TileStyle.Pie:
                     Symbol(c.Id, 13, 19, 19, accent);
                     Sector(new Point(39, 19), 13, 0, level, accent, t.Kernel); break;

@@ -4,7 +4,7 @@
 
 Track every GPU alongside CPU temperature, memory and network traffic on the Windows taskbar. Runs on Windows 10 and 11 x64 with .NET Framework 4.8.
 
-**[Download v1.8.0 portable](https://github.com/EEAGG/StatsForWindows/releases/download/v1.8.0/Stats-1.8.0-x64.zip)** · [Release notes and SHA-256](https://github.com/EEAGG/StatsForWindows/releases/tag/v1.8.0) · [Build from source](#build-from-source)
+**[Download v1.9.0 portable](https://github.com/EEAGG/StatsForWindows/releases/download/v1.9.0/Stats-1.9.0-x64.zip)** · [Release notes and SHA-256](https://github.com/EEAGG/StatsForWindows/releases/tag/v1.9.0) · [Build from source](#build-from-source)
 
 ![Light and dark taskbar layouts](docs/images/Taskbar.png)
 
@@ -43,9 +43,21 @@ Hover for a precise reading, click for a popup or double-click to open details. 
 
 These screenshots use simulated data. This independent C# and WPF project takes inspiration from [exelban/stats](https://github.com/exelban/stats).
 
+## Load history and memory by app
+
+Choose left or right (default) in **Settings → Taskbar modules**. Left alignment uses the space before centered apps, leaving room for widgets. With a left-aligned Start button, Stats uses the left edge of the available space.
+
+Open **Load history → Capture settings** to configure CPU, RAM and GPU thresholds. Auto capture is off by default. Once enabled, it saves a snapshot when any metric reaches 90% for five seconds. Each GPU has its own timer. Each metric can trigger once per minute. Disable individual metrics or select instant capture. Usage triggers snapshots. GPU wattage appears when available.
+
+Each snapshot includes up to 30 seconds of trends, temperatures, VRAM, disk and network rates and the names and PIDs of the top five processes by CPU and by memory. Keep the latest 30, 100 (default) or 300 across restarts. Turning off capture preserves existing snapshots. Clear them in **Snapshots**.
+
+The color RAM ring groups private working sets by process name and highlights the top five apps. Other in use includes remaining apps and system memory. The popup and memory page show the legend.
+
+![Load history and memory by app](docs/images/en/History.png)
+
 ## Updates and GitHub (v1.8.0 and later)
 
-Coming from v1.7.0 or earlier? Quit Stats, then download and extract v1.8.0 manually. Future updates are available in the app.
+Coming from v1.7.0 or earlier? Quit Stats, then download and extract v1.9.0 manually. Future updates are available in the app.
 
 ![Update settings](docs/images/Updates-en.png)
 
@@ -68,7 +80,7 @@ After confirmation, Stats verifies the ZIP’s SHA-256 and executable version, b
 
 ### Taskbar and tray
 
-Lite mode uses free space to the left of the notification area on the primary horizontal taskbar. If space runs out, Stats hides extra values, switches to compact readings, then keeps earlier modules visible. Open the tray for the rest. Stats retries when the layout changes.
+Lite mode uses free space on either side of the app buttons on the primary horizontal taskbar. If space runs out, Stats hides extra values, switches to compact readings, then keeps earlier modules visible. Open the tray for the rest. Stats retries when the layout changes.
 
 Settings → Tray & data controls the tray icon and the 1, 2 or 5 second sampling interval. Hidden or minimized Lite mode samples at most once every two seconds during normal use. Each module has its own display interval and history range. The clock and Bluetooth use separate update schedules.
 
@@ -92,7 +104,7 @@ Stats requests automatic control after 10 minutes, at 85 °C CPU for board chann
 
 ## Privacy and startup
 
-Readings stay in memory for up to about 15 minutes. Stats does not upload monitoring data or log process lists. Preferences live in `%LOCALAPPDATA%\StatsForWindows\preferences.ini`.
+Readings stay in memory for up to about 15 minutes. Stats does not upload monitoring data. Optional snapshots are stored in `preferences.ini.load.json` alongside the preferences file. Preferences live in `%LOCALAPPDATA%\StatsForWindows\preferences.ini`.
 
 Run at sign-in is optional and applies to the current Windows user. Toggle it off and on after moving the executable. To uninstall, turn it off, quit Stats and remove the extracted folder. Drivers are managed separately.
 

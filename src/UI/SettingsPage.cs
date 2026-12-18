@@ -31,7 +31,7 @@ namespace Stats
         internal void SetLiteStatus(string message)
         {
             liteStatus = message;
-            if (liteDescription != null) liteDescription.Text = prefs.Lite ? message ?? L.T("正在连接主任务栏…") : L.T("将实时数据嵌入主任务栏右侧。隐藏主窗口后，刷新间隔至少为 2 秒。");
+            if (liteDescription != null) liteDescription.Text = prefs.Lite ? message ?? L.T("正在连接主任务栏…") : L.T("将实时数据嵌入主任务栏。隐藏主窗口后，刷新间隔至少为 2 秒。");
         }
         internal void ToggleLite()
         {
@@ -85,7 +85,7 @@ namespace Stats
 
             var version = typeof(MainWindow).Assembly.GetName().Version.ToString(3);
             return Ui.Stack(languages.Gap(0, 0, 0, 14), behavior.Gap(0, 0, 0, 14), Ui.Panel(Ui.Pair(Ui.Stack(Ui.Label("Stats for Windows   " + version, 14, "Text", true),
-                Ui.Label(L.T("所有监控数据仅在本机内存中处理。"), 12.5, "Muted").Gap(0, 5)), quit)));
+                Ui.Label(L.T("监控数据仅在本机处理。"), 12.5, "Muted").Gap(0, 5)), quit)));
         }
 
         int settingsTab;
@@ -246,7 +246,7 @@ namespace Stats
             }, "Shortcut");
             var color = Choices(new[] { L.T("彩色"), L.T("单色") }, prefs.Monochrome ? 1 : 0, i => { prefs.Monochrome = i == 1; ApplySettings(); });
             var previewBar = Ui.Panel(Ui.Stack(Ui.Pair(Ui.Pair(Ui.Row(Ui.Label(L.T("任务栏预览"), 14, "Text", true), Ui.Label(L.T("悬停查看读数，点击配置模块"), 12, "Muted").Gap(12)), reset.Gap(0, 0, 10)), color),
-                image.Gap(0, 7, 0, 6), liteDescription));
+                image.Gap(0, 7, 0, 6), Ui.Pair(liteDescription, Named(Choices(new[] { L.T("左侧"), L.T("右侧") }, prefs.TaskbarLeft ? 0 : 1, i => { prefs.TaskbarLeft = i == 0; Save(); }), L.T("任务栏位置")))));
             previewBar.Padding = new Thickness(16, 10, 16, 11);
             var rail = Ui.Stack();
             int enabled = prefs.Modules.Count(m => m.Enabled);

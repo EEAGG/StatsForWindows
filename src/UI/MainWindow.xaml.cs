@@ -20,7 +20,7 @@ namespace Stats
         readonly List<Trend> charts = new List<Trend>();
         internal string Page { get; private set; }
         internal bool Paused { get; private set; }
-        internal bool WantsProcesses { get { return IsVisible && WindowState != WindowState.Minimized && (Page == "Overview" || Page == "Processes" || Page == "Memory" || Page == "Cpu"); } }
+        internal bool WantsProcesses { get { return IsVisible && WindowState != WindowState.Minimized && (Page == "Overview" || Page == "Processes" || Page == "Memory" || Page == "Cpu" || (Page == "Settings" && settingsTab == 0 && selectedModule == "Memory")); } }
         internal event Action OptionsChanged, PauseChanged, MiniRequested, QuitRequested, DemandChanged;
         internal bool Exiting;
         string displayedGpu;
@@ -31,6 +31,7 @@ namespace Stats
             prefs = options;
             settingsPath = savePath ?? Preferences.FileName;
             history = data;
+            Log = new LoadLog(settingsPath);
             history.Range = prefs.Range;
             history.CardId = prefs.GpuId ?? history.CardId;
             InitializeComponent();
@@ -89,8 +90,8 @@ namespace Stats
             if (page != "Gpu") inspectedGpu = null;
             Page = page;
             Heading.Text = (string)navigation[Page].Content;
-            ModuleOptions.Visibility = page == "Settings" || page == "Processes" ? Visibility.Collapsed : Visibility.Visible;
-            RangeBox.Visibility = page == "Processes" || page == "Settings" || (page == "Power" && history.Latest != null && !history.Latest.HasBattery) ? Visibility.Collapsed : Visibility.Visible;
+            ModuleOptions.Visibility = page == "LoadLog" || page == "Settings" || page == "Processes" ? Visibility.Collapsed : Visibility.Visible;
+            RangeBox.Visibility = page == "LoadLog" || page == "Processes" || page == "Settings" || (page == "Power" && history.Latest != null && !history.Latest.HasBattery) ? Visibility.Collapsed : Visibility.Visible;
             PauseButton.Visibility = page == "Settings" ? Visibility.Collapsed : Visibility.Visible;
             charts.Clear(); updates.Clear();
             fanNotice = liteDescription = null; liteSwitch = null;
@@ -106,6 +107,7 @@ namespace Stats
                 case "Disk": body = DiskPage(); break;
                 case "Network": body = NetworkPage(); break;
                 case "Power": body = PowerPage(); break;
+                case "LoadLog": body = LoadPage(); break;
                 case "Settings": body = SettingsPage(); break;
                 default: body = Processes(int.MaxValue, byMemory, false); byMemory = false; break;
             }

@@ -299,7 +299,7 @@ CPU 为占全部逻辑处理器的比例，内存为专用工作集。	CPU 為�
 暂无可用进程数据	暫無可用處理程序資料	No process data available
 没有匹配的进程	沒有匹配的處理程序	No matching processes
 正在连接主任务栏…	正在連接主工作列…	Connecting to taskbar…
-将实时数据嵌入主任务栏右侧。隐藏主窗口后，刷新间隔至少为 2 秒。	將即時資料嵌入主工作列右側。隱藏主視窗後，更新間隔至少為 2 秒。	Show readings on the primary taskbar. Hidden windows refresh every 2 seconds or longer.
+将实时数据嵌入主任务栏。隐藏主窗口后，刷新间隔至少为 2 秒。	將即時資料嵌入主工作列。隱藏主視窗後，更新間隔至少為 2 秒。	Show readings on the primary taskbar. Hidden windows refresh every 2 seconds or longer.
 用户占用	使用者佔用	User
 内核占用	內核佔用	Kernel
 频率	頻率	Clock
@@ -323,7 +323,7 @@ CPU 为占全部逻辑处理器的比例，内存为专用工作集。	CPU 為�
 从托盘图标打开 Stats。	從系統匣圖示開啟 Stats。	Open Stats from the tray icon.
 关闭窗口时最小化到托盘	關閉視窗時最小化到系統匣	Close to tray
 关闭此选项后，点击窗口关闭按钮将退出程序。	關閉此選項後，點選視窗關閉按鈕將結束程式。	Turn off to quit when closing the main window.
-所有监控数据仅在本机内存中处理。	所有監控資料僅在本機記憶體中處理。	Monitoring data stays in memory on this PC.
+监控数据仅在本机处理。	監控資料僅在本機處理。	Monitoring data stays on this PC.
  · 已选	 · 已選	 · Selected
 1 秒	1 秒	1 s
 2 秒	2 秒	2 s
@@ -497,3 +497,28 @@ Stats 快捷面板	Stats 快捷面板	Stats quick view
 正在下载并校验…	正在下載並驗證…	Downloading and verifying…
 升级未完成。请检查网络、文件权限或从版本说明下载便携包。	更新未完成。請檢查網路、檔案權限或從版本說明下載免安裝版。	Update incomplete. Check connectivity and folder permissions or download the ZIP from the release notes.
 发现新版，点击查看更新。	發現新版本，按一下查看更新。	A new version is available. Click to review it.
+左侧	左側	Left
+右侧	右側	Right
+任务栏位置	工作列位置	Taskbar position
+已靠左对齐任务栏空位	已靠左對齊工作列空位	Aligned left in free space
+高占用记录	高使用率記錄	Load history
+应用内存占用	應用程式記憶體用量	Memory by app
+其他已用	其他已用	Other in use
+按进程名合并私有工作集。其余应用和系统用量归入其他已用。	按處理程序名稱合併私人工作集。其餘應用程式與系統用量歸入其他已用。	Private working sets grouped by process name. Other in use includes remaining apps and system memory.
+历史快照	歷史快照	Snapshots
+记录条件	記錄條件	Capture settings
+自动记录	自動記錄	Auto capture
+触发阈值	觸發門檻	Usage thresholds
+立即	立即	Instant
+持续时间	持續時間	Duration
+最多保留	最多保留	Snapshot limit
+将删除超出上限的较早快照，继续吗？	將刪除超出上限的較早快照，繼續嗎？	Delete older snapshots above this limit?
+任一指标持续达到阈值时记录，每张显卡独立计时。同一指标每分钟最多记录一次。	任一指標持續達到門檻時記錄，每張顯示卡獨立計時。同一指標每分鐘最多記錄一次。	Capture when any metric stays above its threshold. Each GPU has its own timer. Each metric triggers at most once per minute.
+仅在本机保存系统读数、进程名和 PID。关闭后保留已有记录，可在历史快照中清空。	僅在此電腦儲存系統讀數、處理程序名稱和 PID。關閉後保留已有記錄，可在歷史快照中清空。	Readings, process names and PIDs stay on this PC. Turning off capture keeps existing snapshots. Clear them in Snapshots.
+清空记录	清空記錄	Clear history
+永久删除本机所有高占用快照？	永久刪除此電腦所有高使用率快照？	Permanently delete all load snapshots from this PC?
+暂无记录	尚無記錄	No snapshots yet
+在记录条件中设置阈值并开启自动记录，可回看触发时的系统状态和此前 30 秒的趋势。	在記錄條件中設定門檻並開啟自動記錄，可回顧觸發時的系統狀態與先前 30 秒的趨勢。	Set thresholds in Capture settings and enable Auto capture to review the system state and the previous 30 seconds.
+最高 GPU 占用	最高 GPU 使用率	Busiest GPU
+高占用进程	高使用率處理程序	Top processes
+本地记录读取或保存失败，请检查文件权限或清空记录。	本機記錄讀取或儲存失敗，請檢查檔案權限或清空記錄。	Unable to read or save snapshots. Check file permissions or clear history.

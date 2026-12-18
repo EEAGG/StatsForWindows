@@ -44,6 +44,12 @@ namespace Stats.UI
                 s.Fans.Add(new FanSensor { Rpm = 900 + cpu * 12 });
                 history.Add(s);
             }
+            if (module.Id == "Memory")
+            {
+                history.Latest.Apps.Add(new AppUsage { Name = "Browser", Ram = 5 * gb });
+                history.Latest.Apps.Add(new AppUsage { Name = "Editor", Ram = 3 * gb });
+                history.Latest.Apps.Add(new AppUsage { Name = "Player", Ram = 2 * gb });
+            }
             return history;
         }
     }

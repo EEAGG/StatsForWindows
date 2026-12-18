@@ -9,6 +9,7 @@ namespace Stats.UI
     // The sparkline uses the exact same counters and device as the adjacent text.
     internal sealed class TileReadout
     {
+        internal MemoryChart.Slice[] MemoryParts;
         internal string Title, Value, SecondTitle, SecondValue;
         internal Metric? Field, Other;
         internal double? Level, Kernel, SecondLevel;
@@ -38,6 +39,8 @@ namespace Stats.UI
                     break;
                 case "Memory":
                     t.Title = "RAM"; t.Field = Metric.Memory;
+                    if ((data == "Load" || data == "Used") && s.Apps.Count > 0)
+                        t.MemoryParts = MemoryChart.Split(s);
                     if (data == "Used") { t.Value = Display.Bytes(s.RamUsed); t.Field = Metric.MemoryUsed; t.Level = s.Memory; }
                     if (data == "Free") { t.Title = "RAM FREE"; t.Value = Display.Bytes(s.RamAvailable); t.Field = Metric.Available; t.Level = 100 - s.Memory; }
                     if (data == "Commit") { t.Title = "COMMIT"; t.Field = Metric.Commit; }

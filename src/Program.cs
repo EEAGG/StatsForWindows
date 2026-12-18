@@ -139,13 +139,18 @@ namespace Stats
         {
             if (exiting) return;
             bool light = preferences.Lite && (!main.IsVisible || main.WindowState == WindowState.Minimized);
-            loop.Configure(light ? Math.Max(2, preferences.Interval) : preferences.Interval, main.Paused, main.WantsProcesses || panel.WantsProcesses,
-                panel.WantsProcesses && !main.WantsProcesses ? preferences.Find(panel.CardId).RankingRefresh : 0);
+            var memory = preferences.Find("Memory");
+            bool record = preferences.RecordLoad && (preferences.CpuLimit + preferences.RamLimit + preferences.GpuLimit > 0);
+            bool ring = preferences.Lite && !preferences.Monochrome && memory.Enabled && memory.Style == TileStyle.Ring &&
+                (memory.Data == "Load" || memory.Data == "Used");
+            loop.Configure(light ? Math.Max(2, preferences.Interval) : preferences.Interval, main.Paused, record || ring || main.WantsProcesses || panel.WantsProcesses,
+                !record && panel.WantsProcesses && !main.WantsProcesses ? preferences.Find(panel.CardId).RankingRefresh : 0);
         }
         void OnPreferences() { UpdateDemand(); RefreshWidgets(); }
         void OnSample(Reading sample, bool gap)
         {
             history.Add(sample, gap);
+            main.CaptureLoad(gap);
             if (main.IsVisible && main.WindowState != WindowState.Minimized) main.Refresh();
             RefreshWidgets();
         }
@@ -184,6 +189,7 @@ namespace Stats
         {
             exiting = true;
             main.StopUpdates();
+            main.Log.Flush();
             loop.Dispose(); strip.Dispose(); tray.Dispose();
             if (userExit && loop.FanMayBeManual)
                 System.Windows.Forms.MessageBox.Show(L.T("退出时无法确认风扇已恢复自动控制。请立即检查风扇及温度，必要时重启电脑。"),

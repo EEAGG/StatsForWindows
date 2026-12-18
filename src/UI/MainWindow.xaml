@@ -31,6 +31,7 @@
                         <StackPanel x:Name="Nav">
                             <RadioButton GroupName="Nav" Style="{StaticResource Navigation}" Tag="Overview" Content="{ui:Translate '系统概览'}"/>
                             <RadioButton GroupName="Nav" Style="{StaticResource Navigation}" Tag="Processes" Content="{ui:Translate '进程排行'}"/>
+                            <RadioButton GroupName="Nav" Style="{StaticResource Navigation}" Tag="LoadLog" Content="{ui:Translate '高占用记录'}"/>
                             <TextBlock Style="{StaticResource Caption}" Text="{ui:Translate '硬件与资源'}" Margin="14,26,0,8"/>
                             <RadioButton GroupName="Nav" Style="{StaticResource Navigation}" Tag="Cpu" Content="{ui:Translate '处理器'}"/>
                             <RadioButton GroupName="Nav" Style="{StaticResource Navigation}" Tag="Cooling" Content="{ui:Translate '温度与风扇'}"/>

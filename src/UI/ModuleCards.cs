@@ -204,8 +204,8 @@ namespace Stats.UI
         }
         FrameworkElement MemoryCard()
         {
-            return Ui.Stack(Hero(Gauge("Lavender", s => s.Memory), Info(L.T("已用"), s => Display.Bytes(s.RamUsed)),
-                Info(L.T("可用"), s => Display.Bytes(s.RamAvailable)), Info(L.T("物理内存"), s => Display.Bytes(s.RamTotal))),
+            return Ui.Stack(MemoryChart.Create(updates, true), Info(L.T("已用"), s => Display.Bytes(s.RamUsed)),
+                Info(L.T("可用"), s => Display.Bytes(s.RamAvailable)), Info(L.T("物理内存"), s => Display.Bytes(s.RamTotal)),
                 Timeline(L.T("内存使用率"), Metric.Memory, "Lavender"), Meter(L.T("已提交"), s => s.Commit, s => s.CommitLimit, "Blue").Gap(0, 10),
                 Current.Details ? (FrameworkElement)Ui.Stack(Info(L.T("系统缓存"), s => Display.Bytes(s.Cache)), Info(L.T("进程 / 线程"), s => s.Processes + " / " + s.Threads)) : new Border(), Ranking(true));
         }

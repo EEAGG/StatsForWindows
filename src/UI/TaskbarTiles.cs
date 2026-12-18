@@ -218,7 +218,7 @@ namespace Stats.UI
                         Identity(dc, c, reading, accent, ink, dpi, brand, hovered == c.Target);
                     else
                     {
-                        DrawCell(dc, c, reading, h, paused, hovered == c.Target, accent, ink, track, secondary, dpi, brand);
+                        DrawCell(dc, c, reading, h, paused, hovered == c.Target, accent, ink, track, secondary, dpi, brand, Monochrome, light);
                     }
                     dc.Pop();
                 }
@@ -253,7 +253,7 @@ namespace Stats.UI
             Text(dc, value, 2, 26, c.Width - 4, 13, ink, dpi, true);
         }
         static void DrawCell(DrawingContext dc, Cell c, TileReadout t, History h, bool paused, bool hovered,
-            Brush accent, Brush ink, Brush track, Brush secondary, double dpi, Brush brand)
+            Brush accent, Brush ink, Brush track, Brush secondary, double dpi, Brush brand, bool mono, bool light)
         {
             if (paused && c.Id != "Clock")
             {
@@ -271,7 +271,7 @@ namespace Stats.UI
             }
             int width = c.Width - (c.WithValue ? Column(c.Settings) : 0);
             bool values = c.Style == TileStyle.GpuRings && hovered && !c.WithValue;
-            if (!values) new TileGraphic(dc, accent, ink, track, secondary, dpi, brand).Draw(c, t, h, width);
+            if (!values) new TileGraphic(dc, accent, ink, track, secondary, dpi, brand).Draw(c, t, h, width, mono, light);
             if (c.Style == TileStyle.GpuRings && (values || c.WithValue))
             {
                 int left = values ? 0 : width, room = c.Width - left;

@@ -38,7 +38,25 @@ internal static class Tests
                 TestLanguages(true);
                 return 0;
             }
-            TestCalculations();
+            if (args.Contains("--test-left"))
+            {
+                Program.CreateApp();
+                var prefs = new Preferences { TaskbarLeft = true };
+                foreach (var m in prefs.Modules) m.Enabled = m.Id == "Memory" || m.Id == "Cpu";
+                prefs.Find("Memory").Style = TileStyle.Ring;
+                var readings = PresetSamples.Create(prefs.Find("Memory"));
+                readings.Latest.Apps.Add(new AppUsage { Name = "Demo", Ram = 5000000000 });
+                using (var strip = new TaskbarStrip(readings, prefs, cell => {}, () => {}, cell => {}))
+                {
+                    strip.Update(true, false);
+                    for (int i = 0; i < 50 && !strip.Attached; i++) PumpFor(100);
+                    PumpFor(450);
+                    Console.WriteLine("Left strip X={0}, {1}", strip.Offset, strip.Status);
+                    Check(strip.Attached && strip.HitTest() && TaskbarPixels.Visible(strip.Handle, false), "Left strip visibility");
+                }
+                return 0;
+            }
+            TestCalculations(); TestLoadLog();
             TestTaskbarLayout();
             TestCooling();
             TestPreferences();
@@ -119,6 +137,18 @@ internal static class Tests
                 w.SetLiteStatus(L.T("已嵌入主任务栏右侧"));
                 w.ConfigureModule("Gpu");
                 Render(w.Root, output + "Settings", 1130, 860);
+                Descendants<RadioButton>(w.Body).Single(b => L.T("左侧").Equals(b.Content)).IsChecked = true;
+                Check(Preferences.Read(path).TaskbarLeft, "Persist left alignment");
+                w.Navigate("LoadLog");
+                Render(w.Root, output + "Empty", 900, 620);
+                p.RecordLoad = true;
+                w.Log.Items.Add(new LoadSnapshot(h, "RAM ≥ 50%", 5));
+                w.Navigate("LoadLog");
+                Render(w.Root, output + "History", 1060, 840);
+                Descendants<RadioButton>(w.Body).Single(b => L.T("记录条件").Equals(b.Content)).IsChecked = true;
+                Render(w.Root, output + "Thresholds", 900, 620);
+                w.Navigate("Memory");
+                Render(w.Root, output + "Ram", 990, 820);
                 w.OpenSettingsTab(2);
                 Render(w.Root, output + "Language", 960, 740);
                 Check(Descendants<TextBlock>(w.Body).Any(t => t.Text.Contains(L.T("界面语言"))), "Language selection");
@@ -130,7 +160,7 @@ internal static class Tests
                     Descendants<Button>(w.Body).Any(b => L.T("访问项目主页").Equals(b.Content)), "Update controls");
                 int reminders = 0;
                 w.ReleaseChecked += (version, notify) => { if (notify) reminders++; };
-                var future = new Version(ReleaseUpdates.Current.Major + 1, 0, 0);
+                var future = new Version(ReleaseUpdates.Current.Major, ReleaseUpdates.Current.Minor + 1, 0);
                 p.AutoCheck = false;
                 w.ApplyRelease(future, false);
                 p.AutoCheck = true;
@@ -155,6 +185,66 @@ internal static class Tests
             }
         }
         finally { L.Use("zh-Hans"); File.Delete(path); }
+    }
+
+    static void TestLoadLog()
+    {
+        int left, right;
+        var end = TaskbarStrip.Measure(new[] { new System.Drawing.Rectangle(640,0,80,40),
+            new System.Drawing.Rectangle(0,0,140,40), new System.Drawing.Rectangle(720,0,60,40) }, out left, out right);
+        Check(left == 140 && right == 640 && end == 780, "Avoid widgets and centered apps");
+        var layout = new TaskbarLayout();
+        layout.Update(new IntPtr(123), 1920, 96, 1650, 710);
+        layout.Record(layout.Revision, end, left, right);
+        layout.Record(layout.Revision, 0);
+        Check(layout.LeftRoom == 500, "Start menu preserves left space");
+        var path = Path.GetTempFileName();
+        var p = new Preferences();
+        var log = new LoadLog(path);
+        var h = new History();
+        var s = new Reading { Cpu = 99, RamTotal = 100, RamAvailable = 25, LocalTime = DateTime.Now };
+        s.Apps.Add(new AppUsage { Name = "Code", Ram = 25, Cpu = 80, Id = 3 });
+        s.Apps.Add(new AppUsage { Name = "code", Ram = 10, Id = 4 });
+        var mix = MemoryChart.Split(s);
+        Check(mix.Length == 2 && mix[0].Bytes == 35 && mix[1].Bytes == 40 && mix.Sum(m => m.Percent) == 75, "Memory groups and residual");
+        s.Apps.Add(new AppUsage { Name = "Huge", Ram = 99 });
+        Check(Math.Abs(MemoryChart.Split(s).Sum(m => m.Percent) - 75) < .001, "Bound asynchronous counters");
+        var a = new GraphicsCard { Id = "a", Name = "GPU A", Load = 94 };
+        var b = new GraphicsCard { Id = "b", Name = "GPU B", Load = 10 };
+        s.Gpus.Add(a); s.Gpus.Add(b);
+        Func<int,bool> tick = n => { s.Time = n; h.Add(s); return log.Capture(h, p, false); };
+        try
+        {
+            Check(!tick(0) && !p.RecordLoad && !p.TaskbarLeft, "Upgrade defaults");
+            p.RecordLoad = true; p.CpuLimit = 0; p.GpuLimit = 85; p.KeepCount = 30;
+            p.Save(path);
+            var q = Preferences.Read(path);
+            Check(q.RecordLoad && q.CpuLimit == 0 && q.GpuLimit == 85 && q.KeepCount == 30, "Snapshot settings");
+            Check(!tick(1), "Duration filter");
+            a.Load = null; b.Load = 93;
+            Check(!tick(6) && tick(11) && !tick(12), "Independent GPU timers and throttle");
+            p.RamLimit = 70;
+            Check(!tick(13) && tick(18), "RAM triggers during GPU cooldown");
+            h.Add(s, true);
+            Check(!log.Capture(h, p, true) && !tick(19), "Reset duration on interruption");
+            log.Flush();
+            var copy = new LoadLog(path);
+            Check(!log.Failed && !copy.Failed && copy.Items.Count == 2 && copy.Items[0].Reason.Contains("RAM") &&
+                copy.Items[1].Cards.Length == 2 && copy.Items[0].Trend.Length > 1 && copy.Items[1].Apps[0].Name == "Code", "Persistence");
+            s.Gpus.Clear(); p.RamLimit = 0; p.CpuLimit = 95; p.HoldSeconds = 0;
+            for (int i = 1; i <= 31; i++) Check(tick(i * 60), "Repeat CPU captures");
+            log.Flush();
+            Check(new LoadLog(path).Items.Count == 30, "Retention limit");
+            var full = new LoadSnapshot(h, "CPU", 0);
+            full.Trend = Enumerable.Repeat(full.Trend.Last(), 31).ToArray();
+            full.Apps = Enumerable.Repeat(full.Apps.First(), 10).ToArray();
+            log.Items.AddRange(Enumerable.Repeat(full, 301));
+            log.Limit(300); log.Flush();
+            Check(new LoadLog(path).Items.Count == 300, "Read full snapshot archive");
+            log.Clear(); log.Flush();
+            Check(!log.Failed && !File.Exists(path + ".load.json"), "Delete local snapshots");
+        }
+        finally { log.Flush(); File.Delete(path); File.Delete(path + ".load.json"); }
     }
 
     static void TestCalculations()

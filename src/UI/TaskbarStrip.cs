@@ -17,22 +17,25 @@ namespace Stats.UI
     {
         internal IntPtr Bar { get; private set; }
         internal int Revision { get; private set; }
+        internal int LeftStart, LeftEnd;
         int width, tray, rebar, measuredRebar, measuredEnd;
         uint dpi;
 
         internal bool Update(IntPtr host, int total, uint scale, int notification, int buttons)
         {
-            if (Bar != host || width != total || dpi != scale) measuredEnd = 0;
+            if (Bar != host || width != total || dpi != scale) measuredEnd = LeftStart = LeftEnd = 0;
             else if (tray == notification && rebar == buttons) return false;
             Bar = host; width = total; dpi = scale; tray = notification; rebar = buttons;
             Revision++;
             return true;
         }
-        internal void Record(int revision, int edge)
+        internal void Record(int revision, int edge, int start = 0, int end = 0)
         {
             if (revision != Revision || edge <= 0) return;
+            LeftStart = start; LeftEnd = end;
             measuredEnd = edge; measuredRebar = rebar;
         }
+        internal int LeftRoom { get { return Math.Max(0, LeftEnd - LeftStart - (ButtonEnd - measuredEnd)); } }
         internal int ButtonEnd
         {
             get
@@ -85,6 +88,7 @@ namespace Stats.UI
             private set { if (status == value) return; status = value; if (StatusChanged != null) StatusChanged(value); }
         }
         public bool Attached { get { return Handle != IntPtr.Zero && layout.Bar != IntPtr.Zero && GetParent(Handle) == layout.Bar; } }
+        internal int Offset { get { return position.X; } }
         internal bool HitTest()
         {
             Rect r;
@@ -124,7 +128,19 @@ namespace Stats.UI
         }
         // UI Automation runs off the WPF dispatcher. Only cache control types and bounds.
         // On Win11, the legacy rebar rectangle alone does not include every running app.
-        static int RightmostButton(IntPtr taskbar, int left, int notification)
+        // Prefer the open span before centered buttons, after any left-side widgets.
+        internal static int Measure(Rectangle[] items, out int start, out int end)
+        {
+            start = end = 0;
+            int edge = 0;
+            foreach (var item in items.OrderBy(r => r.Left))
+            {
+                if (item.Left - edge > end - start) { start = edge; end = item.Left; }
+                edge = Math.Max(edge, item.Right);
+            }
+            return edge;
+        }
+        static int MeasureButtons(IntPtr taskbar, int left, int notification, out int start, out int end)
         {
             var cache = new CacheRequest { AutomationElementMode = AutomationElementMode.None };
             cache.Add(AutomationElement.BoundingRectangleProperty);
@@ -132,17 +148,17 @@ namespace Stats.UI
             var filter = new OrCondition(new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Button),
                 new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.ListItem),
                 new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.TabItem));
-            int edge = 0;
+            var items = new System.Collections.Generic.List<Rectangle>();
             using (cache.Activate())
             {
                 foreach (AutomationElement item in root.FindAll(TreeScope.Descendants, filter))
                 {
                     var r = item.Cached.BoundingRectangle;
                     if (!r.IsEmpty && r.Width > 0 && r.Left < notification - 2 && r.Right > left)
-                        edge = Math.Max(edge, (int)Math.Ceiling(r.Right) - left);
+                        items.Add(Rectangle.FromLTRB((int)Math.Floor(r.Left) - left, 0, (int)Math.Ceiling(r.Right) - left, 1));
                 }
             }
-            return edge;
+            return Measure(items.ToArray(), out start, out end);
         }
         void Probe(IntPtr bar, int left, int notification)
         {
@@ -152,14 +168,14 @@ namespace Stats.UI
             var dispatcher = timer.Dispatcher;
             ThreadPool.QueueUserWorkItem(delegate
             {
-                int edge = 0;
-                try { edge = RightmostButton(bar, left, notification); }
+                int edge = 0, start = 0, end = 0;
+                try { edge = MeasureButtons(bar, left, notification, out start, out end); }
                 catch (Exception) { /* Explorer can disappear while querying the layout. */ }
                 dispatcher.BeginInvoke(new Action(delegate
                 {
                     probing = false;
                     if (!enabled) return;
-                    layout.Record(current, edge);
+                    layout.Record(current, edge, start, end);
                     if (current == layout.Revision) nextProbe = Sampler.Now + (edge > 0 ? 4 : 1);
                     PositionStrip(false);
                 }));
@@ -187,14 +203,26 @@ namespace Stats.UI
             if (taskEnd == 0) { Status = L.T("正在检测任务栏空位，当前使用托盘图标。"); Detach(); return; }
             double scale = dpi / 96.0;
             int height = Math.Min((int)Math.Round(38 * scale), bounds.Bottom - bounds.Top - 4);
-            var nextTiles = new TaskbarTiles(prefs, (right - taskEnd) / scale - 18, history);
+            int start = taskEnd;
+            int room = right - taskEnd;
+            if (prefs.TaskbarLeft && layout.LeftRoom >= 60 * scale)
+            {
+                start = layout.LeftStart;
+                room = Math.Min(right - start, layout.LeftRoom);
+            }
+            var nextTiles = new TaskbarTiles(prefs, room / scale - 18, history);
+            if (nextTiles.Width == 0 && start != taskEnd)
+            {
+                start = taskEnd;
+                nextTiles = new TaskbarTiles(prefs, (right - taskEnd) / scale - 18, history);
+            }
             int width = (int)Math.Round(nextTiles.Width * scale);
             if (width == 0 || height < 22)
             {
                 Status = L.T("任务栏空间不足，已收至托盘。腾出位置后自动恢复。");
                 Detach(); return;
             }
-            var point = new Point(tray.Left - width - (int)(8 * scale), bounds.Top + (bounds.Bottom - bounds.Top - height) / 2);
+            var point = new Point(prefs.TaskbarLeft ? bounds.Left + start + (int)(8 * scale) : tray.Left - width - (int)(8 * scale), bounds.Top + (bounds.Bottom - bounds.Top - height) / 2);
             if (!ScreenToClient(bar, ref point)) { Detach(); return; }
             try
             {
@@ -234,7 +262,7 @@ namespace Stats.UI
                     redraw = true;
                 }
                 if (redraw && !Present()) { Detach(); Status = L.T("任务栏图层暂时不可用，正在重试。"); return; }
-                Status = nextTiles.Collapsed ? L.T("任务栏空间有限，其他项目可从托盘查看。") : L.T("已嵌入主任务栏右侧");
+                Status = nextTiles.Collapsed ? L.T("任务栏空间有限，其他项目可从托盘查看。") : prefs.TaskbarLeft ? L.T("已靠左对齐任务栏空位") : L.T("已嵌入主任务栏右侧");
             }
             catch (System.ComponentModel.Win32Exception) { Detach(); Status = L.T("无法嵌入任务栏，当前使用托盘图标。"); }
         }

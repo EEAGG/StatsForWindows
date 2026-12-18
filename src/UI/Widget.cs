@@ -34,7 +34,7 @@ namespace Stats.UI
         internal event Action SettingsChanged;
         internal event Action<string> ConfigureModule;
         internal string CardId { get; private set; }
-        internal bool WantsProcesses { get { return IsVisible && (CardId == "Cpu" || CardId == "Memory") && prefs.Find(CardId).Rows > 0; } }
+        internal bool WantsProcesses { get { return IsVisible && (CardId == "Memory" || (CardId == "Cpu" && prefs.Find(CardId).Rows > 0)); } }
         bool paused;
         System.Drawing.Point anchor;
         readonly System.Windows.Threading.DispatcherTimer clock = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };

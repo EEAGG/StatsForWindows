@@ -164,7 +164,9 @@ namespace Stats
         }
         FrameworkElement MemoryPage()
         {
-            return Ui.Stack(Detail(L.T("物理内存使用率"), Metric.Memory, "Lavender", s => Display.Percent(s.Memory, true), s => L.T("总计 ") + Display.Bytes(s.RamTotal)),
+            var memory = Ui.Panel(Ui.Stack(Ui.Title(L.T("应用内存占用"), "Memory", "Lavender"),
+                MemoryChart.Create(updates, false).Gap(0, 9), Hint(L.T("按进程名合并私有工作集。其余应用和系统用量归入其他已用。")).Gap(0, 10)));
+            return Ui.Stack(memory.Gap(0, 0, 0, 14), Detail(L.T("物理内存使用率"), Metric.Memory, "Lavender", s => Display.Percent(s.Memory, true), s => L.T("总计 ") + Display.Bytes(s.RamTotal)),
                 Facts(Fact(L.T("已使用"), s => Display.Bytes(s.RamUsed)), Fact(L.T("可用"), s => Display.Bytes(s.RamAvailable)),
                     Fact(L.T("系统缓存"), s => Display.Bytes(s.Cache)), Fact(L.T("已提交 / 限制"), s => Display.Bytes(s.Commit) + " / " + Display.Bytes(s.CommitLimit))), Dimms(history.Latest).Gap(0, 0, 0, 14), Processes(7, true));
         }

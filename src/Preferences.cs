@@ -158,7 +158,17 @@ namespace Stats
         public string Tray = "Cpu", GpuId;
         public TrayStyle Badge;
         public bool ToTray = true, StartHidden, Lite;
-        public bool Monochrome;
+        public bool Monochrome, TaskbarLeft;
+        public bool RecordLoad;
+        public int CpuLimit = 90, RamLimit = 90, GpuLimit = 90, HoldSeconds = 5, KeepCount = 100;
+        public static readonly int[] Limits = { 0, 50, 70, 80, 85, 90, 95, 99 };
+        public static readonly int[] Delays = { 0, 5, 15, 30 };
+        public static readonly int[] Counts = { 30, 100, 300 };
+        static int Choice(string text, int[] values, int fallback)
+        {
+            int n;
+            return int.TryParse(text, out n) && values.Contains(n) ? n : fallback;
+        }
         public List<Module> Modules = Module.Defaults();
         public Module Find(string id) { return Modules.First(m => m.Id == id); }
 
@@ -184,6 +194,13 @@ namespace Stats
                         case "Badge": if (value == "Plain") p.Badge = TrayStyle.Plain; else if (value == "Accent") p.Badge = TrayStyle.Accent; break;
                         case "Lite": p.Lite = value == "True"; break;
                         case "Modules": p.Modules = Module.Parse(value); break;
+                        case "TaskbarLeft": p.TaskbarLeft = value == "True"; break;
+                        case "RecordLoad": p.RecordLoad = value == "True"; break;
+                        case "CpuLimit": p.CpuLimit = Choice(value, Limits, p.CpuLimit); break;
+                        case "RamLimit": p.RamLimit = Choice(value, Limits, p.RamLimit); break;
+                        case "GpuLimit": p.GpuLimit = Choice(value, Limits, p.GpuLimit); break;
+                        case "HoldSeconds": p.HoldSeconds = Choice(value, Delays, p.HoldSeconds); break;
+                        case "KeepCount": p.KeepCount = Choice(value, Counts, p.KeepCount); break;
                         case "Monochrome": p.Monochrome = value == "True"; break;
                         case "GpuId": p.GpuId = value; break;
                         case "ToTray": p.ToTray = value != "False"; break;
@@ -201,6 +218,8 @@ namespace Stats
             string temp = path + ".tmp";
             File.WriteAllLines(temp, new[] { "AutoCheck=" + AutoCheck, "Notified=" + Notified, "Language=" + Language, "Interval=" + Interval, "Range=" + Range, "Tray=" + Tray,
                 "GpuId=" + GpuId, "ToTray=" + ToTray, "StartHidden=" + StartHidden, "Lite=" + Lite,
+                "TaskbarLeft=" + TaskbarLeft, "RecordLoad=" + RecordLoad, "CpuLimit=" + CpuLimit, "RamLimit=" + RamLimit,
+                "GpuLimit=" + GpuLimit, "HoldSeconds=" + HoldSeconds, "KeepCount=" + KeepCount,
                 "Modules=" + string.Join(",", Modules), "Monochrome=" + Monochrome, "Badge=" + Badge });
             if (File.Exists(path)) File.Replace(temp, path, null); else File.Move(temp, path);
         }

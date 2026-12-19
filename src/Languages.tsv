@@ -495,6 +495,10 @@ Stats 快捷面板	Stats 快捷面板	Stats quick view
 检查失败，请检查网络或打开版本说明。	檢查失敗，請檢查網路或開啟版本說明。	Check failed. Check your connection or open the release notes.
 从 GitHub 下载并校验更新，备份当前程序后重启。保留个人设置，清空本次监控历史。	從 GitHub 下載並驗證更新，備份目前程式後重新啟動。保留個人設定，清除本次監控記錄。	Download and verify the GitHub release, back up Stats and restart? Your settings will be kept. Session history will be cleared.
 正在下载并校验…	正在下載並驗證…	Downloading and verifying…
+GitHub 下载中断，请稍后重试或从版本说明下载。	GitHub 下載中斷，請稍後再試或從版本說明下載。	GitHub download failed. Retry later or download from Release notes.
+无法替换程序，请检查文件占用和目录写入权限。	無法替換程式，請檢查檔案占用和目錄寫入權限。	Could not replace Stats. Check file locks and folder permissions.
+新版启动失败，请检查程序目录和备份文件。	新版啟動失敗，請檢查程式目錄和備份檔案。	Restart failed. Check the app folder and backup.
+更新包或下载地址校验失败，已停止安装。	更新套件或下載網址驗證失敗，已停止安裝。	Package or URL verification failed. Installation stopped.
 升级未完成。请检查网络、文件权限或从版本说明下载便携包。	更新未完成。請檢查網路、檔案權限或從版本說明下載免安裝版。	Update incomplete. Check connectivity and folder permissions or download the ZIP from the release notes.
 发现新版，点击查看更新。	發現新版本，按一下查看更新。	A new version is available. Click to review it.
 左侧	左側	Left

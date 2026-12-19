@@ -4,7 +4,7 @@
 
 在 Windows 工作列上同時查看每張顯示卡的負載、CPU 溫度、記憶體和網速。支援 Windows 10 / 11 x64。
 
-**[下載 v1.9.0 免安裝版](https://github.com/EEAGG/StatsForWindows/releases/download/v1.9.0/Stats-1.9.0-x64.zip)**　·　[版本說明與校驗值](https://github.com/EEAGG/StatsForWindows/releases/tag/v1.9.0)　·　[從原始碼建置](#從原始碼建置)
+**[下載 v1.9.1 免安裝版](https://github.com/EEAGG/StatsForWindows/releases/download/v1.9.1/Stats-1.9.1-x64.zip)**　·　[版本說明與校驗值](https://github.com/EEAGG/StatsForWindows/releases/tag/v1.9.1)　·　[從原始碼建置](#從原始碼建置)
 
 ![深色與淺色工作列](docs/images/Taskbar.png)
 
@@ -76,7 +76,7 @@
 
 ## 更新與 GitHub（自 v1.8.0 起）
 
-從 v1.7.0 或更早版本升級時，請先結束 Stats，手動下載並解壓縮 v1.9.0。之後即可在應用程式內升級。
+從 v1.7.0 或更早版本升級時，請先結束 Stats，手動下載並解壓縮 v1.9.1。之後即可在應用程式內升級。
 
 ![更新設定](docs/images/Updates-zh-Hant.png)
 
@@ -187,4 +187,4 @@
 
 測試不會向真實風扇發送調速命令。`-Preview` 生成 `obj\previews\Card-*.png` 等預覽。`CoolingSimulation.png` 使用模擬資料。其他預覽可能包含本機處理程序名、PID 和網路卡資訊，請在分享前檢查。
 
-`-Package` 沿用 `dist\Stats-1.1-x64\Stats.exe` 作為本機啟動路徑。使用 `-Package -Versioned` 或原路徑的程式正在執行時，新版單獨放在 `dist\Stats-1.9.0-x64\Stats.exe`。兩種情況均生成 `dist\Stats-1.9.0-x64.zip`，包內包含程式、本文和第三方授權條款。
+`-Package` 沿用 `dist\Stats-1.1-x64\Stats.exe` 作為本機啟動路徑。使用 `-Package -Versioned` 或原路徑的程式正在執行時，新版單獨放在 `dist\Stats-1.9.1-x64\Stats.exe`。兩種情況均生成 `dist\Stats-1.9.1-x64.zip`，包內包含程式、本文和第三方授權條款。

@@ -397,6 +397,19 @@ internal static class Tests
         try { ReleaseUpdates.Verify(new byte[] { 42 }, "bad checksum", "Stats.zip"); throw new Exception("Bad digest accepted"); }
         catch (InvalidDataException) { checks++; }
         Check(new Preferences().AutoCheck, "Automatic checks default on");
+        int attempts = 0;
+        Check(ReleaseUpdates.Retry(() => {
+            if (++attempts == 1) throw new System.Net.WebException("TLS", System.Net.WebExceptionStatus.SendFailure);
+            return 42;
+        }, CancellationToken.None) == 42 && attempts == 2, "Recover after TLS interruption");
+        attempts = 0;
+        try { ReleaseUpdates.Retry<int>(() => { attempts++; throw new InvalidDataException(); }, CancellationToken.None); }
+        catch (InvalidDataException) { Check(attempts == 1, "Do not retry invalid data"); }
+        using (var stop = new CancellationTokenSource())
+        {
+            try { ReleaseUpdates.Retry<int>(() => { stop.Cancel(); throw new EndOfStreamException(); }, stop.Token); }
+            catch (OperationCanceledException) { checks++; }
+        }
     }
     static void TestPreferences()
     {

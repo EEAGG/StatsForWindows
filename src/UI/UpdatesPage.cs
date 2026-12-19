@@ -18,6 +18,7 @@ namespace Stats
         internal Func<bool> FanBusy;
         Version available;
         bool busy;
+        bool updateFailed;
         string updateMessage;
         Button checkButton, installButton;
         TextBlock updateStatus;
@@ -76,7 +77,7 @@ namespace Stats
             UpdateBadge.Content = available == null ? "" : L.T("发现新版") + "  v" + available;
             if (updateStatus == null) return;
             updateStatus.Text = updateMessage ?? L.T("尚未检查更新");
-            updateStatus.Foreground = Ui.Color(available != null && !busy ? "Mint" : "Muted");
+            updateStatus.Foreground = Ui.Color(updateFailed ? "Coral" : available != null && !busy ? "Mint" : "Muted");
             checkButton.IsEnabled = installButton.IsEnabled = !busy;
             installButton.Visibility = UpdateBadge.Visibility;
         }
@@ -84,6 +85,7 @@ namespace Stats
         internal async void CheckForUpdates(bool manual)
         {
             if (busy || Exiting) return;
+            updateFailed = false;
             busy = true;
             updateMessage = L.T("正在检查更新…");
             RenderUpdateState();
@@ -93,7 +95,7 @@ namespace Stats
                 if (Exiting) return;
                 ApplyRelease(remote, manual);
             }
-            catch (Exception) { updateMessage = L.T("检查失败，请检查网络或打开版本说明。"); }
+            catch (Exception ex) { ShowUpdateError(L.T("检查失败，请检查网络或打开版本说明。"), ex); }
             finally { busy = false; if (!Exiting) RenderUpdateState(); }
         }
 
@@ -111,9 +113,18 @@ namespace Stats
             catch (UnauthorizedAccessException) { }
         }
 
+        void ShowUpdateError(string message, Exception ex)
+        {
+            updateFailed = true;
+            var web = ex as System.Net.WebException;
+            string code = web == null ? ex.GetType().Name + " 0x" + ex.HResult.ToString("X8") : web.Status.ToString();
+            updateMessage = message + "  (" + code + ")";
+        }
+
         bool CanUpgrade()
         {
             if (FanBusy == null || !FanBusy()) return true;
+            updateFailed = true;
             updateMessage = L.T("请先将手动调速通道恢复自动控制，再重启检测。");
             RenderUpdateState();
             return false;
@@ -123,26 +134,32 @@ namespace Stats
         {
             if (busy || available == null || Exiting || !CanUpgrade()) return;
             var version = available;
+            string failure = L.T("GitHub 下载中断，请稍后重试或从版本说明下载。");
             busy = true;
             try
             {
                 if (MessageBox.Show(this, "Stats  v" + ReleaseUpdates.Current + "  →  v" + version + "\n\n" +
                     L.T("从 GitHub 下载并校验更新，备份当前程序后重启。保留个人设置，清空本次监控历史。"),
                     L.T("下载并重启"), MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+                updateFailed = false;
                 updateMessage = L.T("正在下载并校验…");
                 RenderUpdateState();
                 var cancel = updateStop.Token;
                 var exe = await Task.Run(() => ReleaseUpdates.Download(version, cancel));
                 if (Exiting || cancel.IsCancellationRequested || !CanUpgrade()) return;
+                failure = L.T("无法替换程序，请检查文件占用和目录写入权限。");
                 ReleaseUpdates.Install(Assembly.GetExecutingAssembly().Location, exe, version, path =>
                 {
+                    failure = L.T("新版启动失败，请检查程序目录和备份文件。");
                     using (var current = Process.GetCurrentProcess())
                     using (var child = Process.Start(new ProcessStartInfo(path, "--restart " + current.Id) { UseShellExecute = false }))
                         if (child == null) throw new InvalidOperationException();
                 });
                 if (QuitRequested != null) QuitRequested();
             }
-            catch (Exception) { updateMessage = L.T("升级未完成。请检查网络、文件权限或从版本说明下载便携包。"); }
+            catch (System.IO.InvalidDataException ex) { ShowUpdateError(L.T("更新包或下载地址校验失败，已停止安装。"), ex); }
+            catch (BadImageFormatException ex) { ShowUpdateError(L.T("更新包或下载地址校验失败，已停止安装。"), ex); }
+            catch (Exception ex) { ShowUpdateError(failure, ex); }
             finally { busy = false; if (!Exiting) RenderUpdateState(); }
         }
     }

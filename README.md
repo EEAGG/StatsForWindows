@@ -4,7 +4,7 @@
 
 在 Windows 任务栏上同时查看每张显卡的负载、CPU 温度、内存和网速。支持 Windows 10 / 11 x64。
 
-**[下载 v1.9.0 便携版](https://github.com/EEAGG/StatsForWindows/releases/download/v1.9.0/Stats-1.9.0-x64.zip)**　·　[版本说明与校验值](https://github.com/EEAGG/StatsForWindows/releases/tag/v1.9.0)　·　[从源码构建](#从源码构建)
+**[下载 v1.9.1 便携版](https://github.com/EEAGG/StatsForWindows/releases/download/v1.9.1/Stats-1.9.1-x64.zip)**　·　[版本说明与校验值](https://github.com/EEAGG/StatsForWindows/releases/tag/v1.9.1)　·　[从源码构建](#从源码构建)
 
 ![深色与浅色任务栏](docs/images/Taskbar.png)
 
@@ -76,7 +76,7 @@
 
 ## 更新与 GitHub（v1.8.0 起）
 
-从 v1.7.0 或更早版本升级时，请先退出 Stats，手动下载并解压 v1.9.0。之后即可在应用内升级。
+从 v1.7.0 或更早版本升级时，请先退出 Stats，手动下载并解压 v1.9.1。之后即可在应用内升级。
 
 ![更新设置](docs/images/Updates-zh-Hans.png)
 
@@ -187,4 +187,4 @@
 
 测试不会向真实风扇发送调速命令。`-Preview` 生成 `obj\previews\Card-*.png` 等预览。`CoolingSimulation.png` 使用模拟数据。其他预览可能包含本机进程名、PID 和网卡信息，请在分享前检查。
 
-`-Package` 沿用 `dist\Stats-1.1-x64\Stats.exe` 作为本地启动路径。使用 `-Package -Versioned` 或原路径的程序正在运行时，新版单独放在 `dist\Stats-1.9.0-x64\Stats.exe`。两种情况均生成 `dist\Stats-1.9.0-x64.zip`，包内包含程序、本文和第三方许可证。
+`-Package` 沿用 `dist\Stats-1.1-x64\Stats.exe` 作为本地启动路径。使用 `-Package -Versioned` 或原路径的程序正在运行时，新版单独放在 `dist\Stats-1.9.1-x64\Stats.exe`。两种情况均生成 `dist\Stats-1.9.1-x64.zip`，包内包含程序、本文和第三方许可证。

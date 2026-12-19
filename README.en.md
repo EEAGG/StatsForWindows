@@ -4,7 +4,7 @@
 
 Track every GPU alongside CPU temperature, memory and network traffic on the Windows taskbar. Runs on Windows 10 and 11 x64 with .NET Framework 4.8.
 
-**[Download v1.9.0 portable](https://github.com/EEAGG/StatsForWindows/releases/download/v1.9.0/Stats-1.9.0-x64.zip)** · [Release notes and SHA-256](https://github.com/EEAGG/StatsForWindows/releases/tag/v1.9.0) · [Build from source](#build-from-source)
+**[Download v1.9.1 portable](https://github.com/EEAGG/StatsForWindows/releases/download/v1.9.1/Stats-1.9.1-x64.zip)** · [Release notes and SHA-256](https://github.com/EEAGG/StatsForWindows/releases/tag/v1.9.1) · [Build from source](#build-from-source)
 
 ![Light and dark taskbar layouts](docs/images/Taskbar.png)
 
@@ -57,7 +57,7 @@ The color RAM ring groups private working sets by process name and highlights th
 
 ## Updates and GitHub (v1.8.0 and later)
 
-Coming from v1.7.0 or earlier? Quit Stats, then download and extract v1.9.0 manually. Future updates are available in the app.
+Coming from v1.7.0 or earlier? Quit Stats, then download and extract v1.9.1 manually. Future updates are available in the app.
 
 ![Update settings](docs/images/Updates-en.png)
 

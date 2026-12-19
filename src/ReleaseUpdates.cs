@@ -45,6 +45,50 @@ namespace Stats
         // The public latest release redirect works without a GitHub account or API token.
         internal static Version Check()
         {
+            return Retry(CheckOnce, CancellationToken.None);
+        }
+
+        internal static T Retry<T>(Func<T> operation, CancellationToken cancel)
+        {
+            for (int attempt = 0; ; attempt++)
+            {
+                cancel.ThrowIfCancellationRequested();
+                try { return operation(); }
+                catch (WebException error)
+                {
+                    var response = error.Response as HttpWebResponse;
+                    int code = response == null ? 0 : (int)response.StatusCode;
+                    if (response != null) response.Dispose();
+                    cancel.ThrowIfCancellationRequested();
+                    if (attempt >= 2) throw;
+                    switch (error.Status)
+                    {
+                        case WebExceptionStatus.ProtocolError:
+                            if (code != 408 && code != 502 && code != 503 && code != 504) throw;
+                            break;
+                        case WebExceptionStatus.ConnectFailure:
+                        case WebExceptionStatus.NameResolutionFailure:
+                        case WebExceptionStatus.Timeout:
+                        case WebExceptionStatus.KeepAliveFailure:
+                        case WebExceptionStatus.ConnectionClosed:
+                        case WebExceptionStatus.SendFailure:
+                        case WebExceptionStatus.ReceiveFailure:
+                        case WebExceptionStatus.SecureChannelFailure:
+                            break;
+                        default: throw;
+                    }
+                }
+                catch (IOException)
+                {
+                    // A response stream can fail after receiving the headers.
+                    if (attempt >= 2) throw;
+                }
+                cancel.WaitHandle.WaitOne(attempt == 0 ? 1000 : 3000);
+            }
+        }
+
+        static Version CheckOnce()
+        {
             using (var response = (HttpWebResponse)Request(Latest).GetResponse())
             {
                 var version = ParseRelease(response.Headers["Location"]);
@@ -54,6 +98,12 @@ namespace Stats
         }
 
         static byte[] Fetch(string url, int limit, CancellationToken cancel)
+        {
+            // Refresh the signed redirect on retry, without re-fetching completed assets.
+            return Retry(() => FetchOnce(url, limit, cancel), cancel);
+        }
+
+        static byte[] FetchOnce(string url, int limit, CancellationToken cancel)
         {
             for (int i = 0; i < 4; i++)
             {
@@ -73,7 +123,13 @@ namespace Stats
                     }
                     if (response.StatusCode != HttpStatusCode.OK || response.ContentLength > limit)
                         throw new InvalidDataException();
-                    using (var stream = response.GetResponseStream()) return ReadLimited(stream, limit);
+                    using (var stream = response.GetResponseStream())
+                    {
+                        var data = ReadLimited(stream, limit);
+                        if (response.ContentLength >= 0 && response.ContentLength != data.Length)
+                            throw new EndOfStreamException();
+                        return data;
+                    }
                 }
             }
             throw new InvalidDataException();

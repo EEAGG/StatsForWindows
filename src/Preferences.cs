@@ -153,6 +153,9 @@ namespace Stats
         public static string FileName { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "StatsForWindows", "preferences.ini"); } }
         public int Interval = 1, Range = 60;
         public string Language = "auto";
+        public bool WebEnabled;
+        public string WebIp = "127.0.0.1";
+        public int WebPort = 8765;
         public bool AutoCheck = true;
         public string Notified;
         public string Tray = "Cpu", GpuId;
@@ -185,6 +188,9 @@ namespace Stats
                     string value = pair[1];
                     switch (pair[0])
                     {
+                        case "WebEnabled": p.WebEnabled = value == "True"; break;
+                        case "WebIp": p.WebIp = value; break;
+                        case "WebPort": int.TryParse(value, out p.WebPort); break;
                         case "AutoCheck": p.AutoCheck = value != "False"; break;
                         case "Notified": p.Notified = value; break;
                         case "Language": if (L.Options.Contains(value)) p.Language = value; break;
@@ -210,13 +216,14 @@ namespace Stats
             }
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }
+            if (!Dashboard.Valid(p.WebIp, p.WebPort)) { p.WebEnabled = false; p.WebIp = "127.0.0.1"; p.WebPort = 8765; }
             return p;
         }
         public void Save(string path)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             string temp = path + ".tmp";
-            File.WriteAllLines(temp, new[] { "AutoCheck=" + AutoCheck, "Notified=" + Notified, "Language=" + Language, "Interval=" + Interval, "Range=" + Range, "Tray=" + Tray,
+            File.WriteAllLines(temp, new[] { "WebIp=" + WebIp, "WebPort=" + WebPort, "WebEnabled=" + WebEnabled, "AutoCheck=" + AutoCheck, "Notified=" + Notified, "Language=" + Language, "Interval=" + Interval, "Range=" + Range, "Tray=" + Tray,
                 "GpuId=" + GpuId, "ToTray=" + ToTray, "StartHidden=" + StartHidden, "Lite=" + Lite,
                 "TaskbarLeft=" + TaskbarLeft, "RecordLoad=" + RecordLoad, "CpuLimit=" + CpuLimit, "RamLimit=" + RamLimit,
                 "GpuLimit=" + GpuLimit, "HoldSeconds=" + HoldSeconds, "KeepCount=" + KeepCount,

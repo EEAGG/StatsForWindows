@@ -283,7 +283,6 @@ GPU 利用率	GPU 利用率	GPU usage
 供电方式	供電方式	Source
 预计剩余时间	預計剩余時間	Time remaining
 已开启	已開啟	On
-未开启	未開啟	Off
 供电状态	供電狀態	Power status
 当前未检测到系统电池。	目前未檢測到系統電池。	No system battery detected.
 系统运行时间	系統執行時間	Uptime
@@ -526,3 +525,15 @@ GitHub 下载中断，请稍后重试或从版本说明下载。	GitHub 下載�
 最高 GPU 占用	最高 GPU 使用率	Busiest GPU
 高占用进程	高使用率處理程序	Top processes
 本地记录读取或保存失败，请检查文件权限或清空记录。	本機記錄讀取或儲存失敗，請檢查檔案權限或清空記錄。	Unable to read or save snapshots. Check file permissions or clear history.
+浏览器	瀏覽器	Web
+浏览器监控	瀏覽器監控	Web dashboard
+监听地址	監聽位址	Listening address
+端口	連接埠	Port
+复制地址	複製位址	Copy URL
+打开浏览器	開啟瀏覽器	Open browser
+未开启	未開啟	Off
+监听失败，请检查 IP 和端口占用。	監聽失敗，請檢查 IP 和連接埠占用。	Cannot listen. Check the local IP and port availability.
+请输入本机 IPv4 地址和 1–65535 的端口。	請輸入本機 IPv4 位址和 1–65535 的連接埠。	Enter a local IPv4 address and a port from 1 to 65535.
+只读面板，随系统采样自动刷新。	唯讀面板，隨系統取樣自動更新。	Read-only dashboard with automatic refresh.
+127.0.0.1 仅限本机。0.0.0.0 监听所有 IPv4 网卡，其他设备请使用本机的局域网 IP。	127.0.0.1 僅限本機。0.0.0.0 監聽所有 IPv4 網卡，其他裝置請使用本機的區域網路 IP。	127.0.0.1 is local only. 0.0.0.0 listens on all IPv4 interfaces. Use this PC’s LAN IP from other devices.
+HTTP 未加密且无需登录。所有能连接此端口的设备均可查看监控数据，请仅在可信网络使用。	HTTP 未加密且無需登入。所有能連線至此連接埠的裝置均可檢視監控資料，請僅在可信網路使用。	Unencrypted HTTP without login. Anyone who can reach this port can view readings. Use only on trusted networks.

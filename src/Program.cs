@@ -132,6 +132,7 @@ namespace Stats
             strip.Update(preferences.Lite, main.Paused);
             loop.Start(!hidden);
             main.StartUpdates();
+            main.StartDashboard();
             UpdateDemand();
             if (!hidden) Open(null);
         }
@@ -146,10 +147,11 @@ namespace Stats
             loop.Configure(light ? Math.Max(2, preferences.Interval) : preferences.Interval, main.Paused, record || ring || main.WantsProcesses || panel.WantsProcesses,
                 !record && panel.WantsProcesses && !main.WantsProcesses ? preferences.Find(panel.CardId).RankingRefresh : 0);
         }
-        void OnPreferences() { UpdateDemand(); RefreshWidgets(); }
+        void OnPreferences() { main.PublishDashboard(); UpdateDemand(); RefreshWidgets(); }
         void OnSample(Reading sample, bool gap)
         {
             history.Add(sample, gap);
+            main.PublishDashboard();
             main.CaptureLoad(gap);
             if (main.IsVisible && main.WindowState != WindowState.Minimized) main.Refresh();
             RefreshWidgets();
@@ -189,6 +191,7 @@ namespace Stats
         {
             exiting = true;
             main.StopUpdates();
+            main.Web.Dispose();
             main.Log.Flush();
             loop.Dispose(); strip.Dispose(); tray.Dispose();
             if (userExit && loop.FanMayBeManual)

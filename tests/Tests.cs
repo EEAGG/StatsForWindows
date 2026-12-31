@@ -56,7 +56,29 @@ internal static class Tests
                 }
                 return 0;
             }
-            TestCalculations(); TestLoadLog();
+            if (args.Contains("--web-demo"))
+            {
+                var demos = new List<Dashboard>();
+                foreach (string language in L.Options.Skip(1))
+                {
+                    L.Use(language);
+                    var web = new Dashboard();
+                    int port = 38176 + demos.Count;
+                    demos.Add(web);
+                    var h = PresetSamples.Create(new Preferences().Find("Gpu"));
+                    h.Latest.CpuName = "AMD Ryzen 7 7700X";
+                    h.Latest.LocalTime = new DateTime(2026, 6, 12, 16, 30, 0);
+                    h.Latest.Uptime = TimeSpan.FromHours(5.35);
+                    h.Latest.Fans[0].Name = "CPU_FAN";
+                    web.Start("127.0.0.1", port);
+                    web.Publish(h, false);
+                    Console.WriteLine(language + " http://127.0.0.1:" + port + "/");
+                }
+                Thread.Sleep(120000);
+                foreach (var web in demos) web.Dispose();
+                return 0;
+            }
+            TestCalculations(); TestLoadLog(); TestDashboard();
             TestTaskbarLayout();
             TestCooling();
             TestPreferences();
@@ -154,6 +176,10 @@ internal static class Tests
                 Check(Descendants<TextBlock>(w.Body).Any(t => t.Text.Contains(L.T("界面语言"))), "Language selection");
                 Descendants<RadioButton>(w.Body).Single(b => "English".Equals(b.Content)).IsChecked = true;
                 Check(Preferences.Read(path).Language == "en", "Language selector saves the choice");
+                w.DemoAddresses = true;
+                w.OpenSettingsTab(4);
+                Render(w.Root, output + "Web", 960, 710);
+                Check(Descendants<Button>(w.Body).Any(b => L.T("打开浏览器").Equals(b.Content)), "Dashboard tab");
                 w.ShowUpdates();
                 Render(w.Root, output + "Updates", 960, 680);
                 Check(Descendants<Button>(w.Body).Any(b => L.T("检查更新").Equals(b.Content)) &&
@@ -185,6 +211,36 @@ internal static class Tests
             }
         }
         finally { L.Use("zh-Hans"); File.Delete(path); }
+    }
+
+    static void TestDashboard()
+    {
+        var prefs = new Preferences();
+        Check(!prefs.WebEnabled && prefs.WebIp == "127.0.0.1", "Private default");
+        Check(Dashboard.Valid("0.0.0.0", 8765) && !Dashboard.Valid("*", 80) && !Dashboard.Valid("127.0.0.1", 65536), "IP validation");
+        var free = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+        free.Start();
+        int port = ((System.Net.IPEndPoint)free.LocalEndpoint).Port;
+        free.Stop();
+        string url = "http://127.0.0.1:" + port + "/";
+        var h = PresetSamples.Create(prefs.Find("Gpu"));
+        h.Latest.Apps.Add(new AppUsage { Name = "private-process" });
+        using (var web = new Dashboard())
+        using (var client = new System.Net.WebClient { Proxy = null, Encoding = System.Text.Encoding.UTF8 })
+        {
+            web.Start(prefs.WebIp, port);
+            web.Publish(h, true);
+            Check(client.DownloadString(url).Contains("Stats for Windows"), "Embedded dashboard");
+            string json = client.DownloadString(url + "metrics");
+            Check(json.Contains("4060") && json.Contains("\"paused\":true") && !json.Contains("private-process"), "Public metrics only");
+            try { web.Start("127.0.0.1", port); using (var other = new Dashboard()) other.Start(prefs.WebIp, port); throw new Exception("Port conflict"); }
+            catch (System.Net.Sockets.SocketException) { Check(web.Running, "Port already bound"); }
+            try { client.DownloadString(url + "preferences.ini"); throw new Exception("Unexpected route"); }
+            catch (System.Net.WebException e) { Check(((System.Net.HttpWebResponse)e.Response).StatusCode == System.Net.HttpStatusCode.NotFound, "Restricted routes"); }
+            web.Dispose();
+            try { client.DownloadString(url); throw new Exception("Still listening"); }
+            catch (System.Net.WebException) { checks++; }
+        }
     }
 
     static void TestLoadLog()

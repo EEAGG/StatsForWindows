@@ -44,6 +44,7 @@
     <Reference Include="WindowsBase" />
     <Reference Include="PresentationFramework" />
     <Reference Include="PresentationCore" />
+    <EmbeddedResource Include="src\Dashboard.html"><LogicalName>Stats.Dashboard.html</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="src\Languages.tsv">
       <LogicalName>Stats.Languages.tsv</LogicalName>
     </EmbeddedResource>

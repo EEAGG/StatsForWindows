@@ -82,9 +82,11 @@ namespace Stats.UI
             empty.Visibility = index == 0 ? Visibility.Visible : Visibility.Collapsed;
         }
 
+        static readonly string[] Accents = { "Mint", "Blue", "Lavender", "Gold", "Coral" };
+        internal static string Accent(string name) { return Accents[(uint)(name ?? "").GetHashCode() % Accents.Length]; }
+
         sealed class ProcessRow
         {
-            static readonly string[] Accents = { "Mint", "Blue", "Lavender", "Gold", "Coral" };
             readonly TextBlock initial = Ui.Label("", 12.5, "Text", true);
             readonly TextBlock name = Ui.Label("", 13.5);
             readonly TextBlock id = Ui.Label("", 13, "Muted");
@@ -112,7 +114,7 @@ namespace Stats.UI
                     name.Text = app.Name;
                     name.ToolTip = app.Name;
                     initial.Text = string.IsNullOrEmpty(app.Name) ? "·" : System.Globalization.StringInfo.GetNextTextElement(app.Name).ToUpperInvariant();
-                    var color = (SolidColorBrush)Ui.Color(Accents[(uint)app.Name.GetHashCode() % Accents.Length]);
+                    var color = (SolidColorBrush)Ui.Color(Accent(app.Name));
                     initial.Foreground = color;
                     token.Background = new SolidColorBrush(color.Color) { Opacity = 0.13 };
                 }

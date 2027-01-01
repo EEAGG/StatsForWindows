@@ -17,7 +17,7 @@ namespace Stats.UI
         }
 
         static readonly string[] Palette = { "Lavender", "Mint", "Gold", "Blue", "Coral" };
-        internal static Slice[] Split(Reading sample)
+        internal static Slice[] Split(Reading sample, string other = null)
         {
             if (!(sample.RamTotal > 0 && sample.RamUsed > 0)) return new Slice[0];
             var apps = sample.Apps.Where(a => a.Ram > 0 && !string.IsNullOrEmpty(a.Name))
@@ -34,7 +34,7 @@ namespace Stats.UI
                 apps[i].Color = Palette[i];
                 apps[i].Percent = 100 * apps[i].Bytes * scale / sample.RamTotal.Value;
             }
-            if (sum < used) apps.Add(new Slice { Name = L.T("其他已用"), Bytes = used - sum,
+            if (sum < used) apps.Add(new Slice { Name = other ?? L.T("其他已用"), Bytes = used - sum,
                 Color = "Subtle", Percent = 100 * (used - sum) / sample.RamTotal.Value });
             return apps.ToArray();
         }

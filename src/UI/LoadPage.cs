@@ -72,7 +72,7 @@ namespace Stats
         {
             var clear = Ui.Action(L.T("清空记录"), () => {
                 if (!ConfirmLog(L.T("永久删除本机所有高占用快照？"))) return;
-                Log.Clear(); selectedLoad = null; records.Content = LoadRecords();
+                Log.Clear(); PublishDashboard(); selectedLoad = null; records.Content = LoadRecords();
             }, "Shortcut");
             clear.IsEnabled = Log.Items.Count > 0 || Log.Failed;
             var header = Ui.Pair(Ui.Label(L.T("历史快照") + "   " + Log.Items.Count + " / " + prefs.KeepCount,

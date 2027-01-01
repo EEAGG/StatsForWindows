@@ -29,14 +29,23 @@ namespace Stats.UI
         static readonly Dictionary<uint, Geometry> marks = new Dictionary<uint, Geometry>();
         internal static Geometry Mark(uint vendor)
         {
-            Geometry shape;
-            if (marks.TryGetValue(vendor, out shape)) return shape;
-            shape = Geometry.Parse(vendor == 0x10de ? "M0,8 Q9,-3 18,8 Q9,19 0,8 Z M3,8 Q9,1 15,8 Q9,15 3,8 Z M7,8 A2,2 0 1 0 11,8 A2,2 0 1 0 7,8" :
+            lock (marks)
+            {
+                Geometry shape;
+                if (!marks.TryGetValue(vendor, out shape))
+                {
+                    shape = Geometry.Parse(MarkPath(vendor));
+                    shape.Freeze();
+                    marks[vendor] = shape;
+                }
+                return shape;
+            }
+        }
+        internal static string MarkPath(uint vendor)
+        {
+            return vendor == 0x10de ? "M0,8 Q9,-3 18,8 Q9,19 0,8 Z M3,8 Q9,1 15,8 Q9,15 3,8 Z M7,8 A2,2 0 1 0 11,8 A2,2 0 1 0 7,8" :
                     vendor == 0x1002 ? "M2,0 L16,0 16,14 12,10 12,4 6,4 Z M0,8 L4,4 4,12 12,12 8,16 0,16 Z" :
-                    vendor == 0x8086 ? "M0,0 H6 V6 H0 Z M8,2 H16 V16 H2 V8 H5 V13 H13 V5 H8 Z" : "M8,0 L16,8 8,16 0,8 Z");
-            shape.Freeze();
-            marks[vendor] = shape;
-            return shape;
+                    vendor == 0x8086 ? "M0,0 H6 V6 H0 Z M8,2 H16 V16 H2 V8 H5 V13 H13 V5 H8 Z" : "M8,0 L16,8 8,16 0,8 Z";
         }
         internal static FrameworkElement Brand(GraphicsCard gpu)
         {

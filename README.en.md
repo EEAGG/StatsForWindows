@@ -4,7 +4,7 @@
 
 Track every GPU alongside CPU temperature, memory and network traffic on the Windows taskbar. Runs on Windows 10 and 11 x64 with .NET Framework 4.8.
 
-**[Download v1.10.0 portable](https://github.com/EEAGG/StatsForWindows/releases/download/v1.10.0/Stats-1.10.0-x64.zip)** · [Release notes and SHA-256](https://github.com/EEAGG/StatsForWindows/releases/tag/v1.10.0) · [Build from source](#build-from-source)
+**[Download v1.11.0 portable](https://github.com/EEAGG/StatsForWindows/releases/download/v1.11.0/Stats-1.11.0-x64.zip)** · [Release notes and SHA-256](https://github.com/EEAGG/StatsForWindows/releases/tag/v1.11.0) · [Build from source](#build-from-source)
 
 ![Light and dark taskbar layouts](docs/images/Taskbar.png)
 
@@ -57,9 +57,18 @@ The color RAM ring groups private working sets by process name and highlights th
 
 ![Load history and memory by app](docs/images/en/History.png)
 
-## Web dashboard · v1.10.0
+## Web dashboard · v1.11.0
 
-In **Settings → Web**, choose a local IPv4 address and port and enable monitoring. It defaults to off and `http://127.0.0.1:8765/`. Choose a LAN address to share readings or `0.0.0.0` for all IPv4 interfaces. The read-only dashboard excludes process names and saved snapshots. HTTP is unencrypted with no login. Use only on trusted networks.
+In **Settings → Web**, choose a local IPv4 address and port and enable monitoring. It defaults to off and `http://127.0.0.1:8765/`. Choose a LAN address to share readings or `0.0.0.0` for all IPv4 interfaces. Compare GPUs, rank processes and review high-load snapshots. Anyone with access can see process names, PIDs, device names and saved history. The dashboard cannot change settings, adjust fans or delete records. Re-enable monitoring after upgrading from an earlier version. Your IP and port are retained. HTTP is unencrypted with no login. Use only on trusted networks.
+
+<details>
+<summary>View the overview and load history in the browser (sample data)</summary>
+
+![System overview in the browser](docs/images/en/WebOverview.jpg)
+
+![Load snapshot with the 30 seconds leading up to the event](docs/images/en/WebHistory.jpg)
+
+</details>
 
 <details>
 <summary>Show web dashboard settings</summary>
@@ -70,7 +79,7 @@ In **Settings → Web**, choose a local IPv4 address and port and enable monitor
 
 ## Updates and GitHub (v1.8.0 and later)
 
-Coming from v1.7.0 or earlier? Quit Stats, then download and extract v1.10.0 manually. Future updates are available in the app.
+Coming from v1.7.0 or earlier? Quit Stats, then download and extract v1.11.0 manually. Future updates are available in the app.
 
 ![Update settings](docs/images/Updates-en.png)
 

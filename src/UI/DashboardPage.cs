@@ -17,7 +17,7 @@ namespace Stats
         {
             if (prefs.WebEnabled) BindWeb(prefs.WebIp, prefs.WebPort);
         }
-        internal void PublishDashboard() { if (Web.Running) Web.Publish(history, Paused); }
+        internal void PublishDashboard() { if (Web.Running) { Monitoring.BluetoothMeter.Refresh(); Web.Publish(history, Paused, Log.Items.ToArray(), prefs); } }
         bool BindWeb(string ip, int port)
         {
             webError = null;
@@ -87,7 +87,7 @@ namespace Stats
                 addresses.Children.Add(Ui.Action(address, () => ip.Text = address, "Shortcut").Gap(0, 4, 8));
             refresh();
             return Ui.Stack(Ui.Panel(Ui.Stack(
-                Option(L.T("浏览器监控"), L.T("只读面板，随系统采样自动刷新。"), toggle),
+                Option(L.T("浏览器监控"), L.T("只读共享包含进程名、PID、设备名称和高占用快照。"), toggle),
                 Ui.Rule(), Ui.Pair(status, Ui.Row(copy, open.Gap(8))).Gap(0, 14))),
                 Ui.Panel(Ui.Stack(Ui.Title(L.T("监听地址"), "Network", "Blue"),
                     Ui.Pair(Ui.Row(ip, Ui.Label(L.T("端口")).Gap(16,0,10), port), Ui.Action(L.T("应用"), () => apply(prefs.WebEnabled))).Gap(0,14),

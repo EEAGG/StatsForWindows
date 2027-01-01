@@ -76,6 +76,14 @@ namespace Stats
             return Ui.Stack(thermal, fans.Gap(0, 14));
         }
 
+        internal static string FanState(FanSensor f, bool paused)
+        {
+            return paused ? L.T("采集已暂停") : f.RestorePending ? L.T("恢复重试中") : f.Target.HasValue
+                    ? L.T("目标 ") + f.Target + "% · " + TimeSpan.FromSeconds(f.SecondsLeft).ToString(@"mm\:ss")
+                    : f.RestoreRequested ? L.T("已请求恢复") : f.ExternalManual ? L.T("外部手动控制") : !f.CanControl ? L.T("只读") : !f.Temperature.HasValue ? L.T("温度不可用")
+                    : f.Temperature >= f.Limit ? L.T("温度保护") : f.GpuId == null ? L.T("未接管") : L.T("自动");
+        }
+
         FrameworkElement FanLine(FanSensor initial, List<Action<FanSensor>> rows)
         {
             var title = Ui.Label(initial.GpuId == null ? initial.Category + "   ·   " + initial.Name : initial.Name, 14, "Text", true);
@@ -90,10 +98,7 @@ namespace Stats
             Action<FanSensor> refresh = f =>
             {
                 readout.Text = f.Rpm.HasValue ? Display.Number(f.Rpm, "0", " RPM") : Display.Percent(f.Percent);
-                state.Text = Paused ? L.T("采集已暂停") : f.RestorePending ? L.T("恢复重试中") : f.Target.HasValue
-                    ? L.T("目标 ") + f.Target + "% · " + TimeSpan.FromSeconds(f.SecondsLeft).ToString(@"mm\:ss")
-                    : f.RestoreRequested ? L.T("已请求恢复") : f.ExternalManual ? L.T("外部手动控制") : !f.CanControl ? L.T("只读") : !f.Temperature.HasValue ? L.T("温度不可用")
-                    : f.Temperature >= f.Limit ? L.T("温度保护") : f.GpuId == null ? L.T("未接管") : L.T("自动");
+                state.Text = FanState(f, Paused);
                 state.Foreground = Ui.Color(f.RestorePending ? "Coral" : f.Target.HasValue ? "Gold" : "Muted");
                 subtitle.Text = (f.Temperature.HasValue && f.Percent.HasValue ? Display.Temperature(f.Temperature) + "  ·  " : "")
                     + (f.Rpm.HasValue && f.Percent.HasValue ? Display.Percent(f.Percent) + "  ·  " : "")

@@ -58,6 +58,7 @@ internal static class Tests
             }
             if (args.Contains("--web-demo"))
             {
+                if (preview) Program.CreateApp();
                 var demos = new List<Dashboard>();
                 foreach (string language in L.Options.Skip(1))
                 {
@@ -65,13 +66,23 @@ internal static class Tests
                     var web = new Dashboard();
                     int port = 38176 + demos.Count;
                     demos.Add(web);
-                    var h = PresetSamples.Create(new Preferences().Find("Gpu"));
-                    h.Latest.CpuName = "AMD Ryzen 7 7700X";
-                    h.Latest.LocalTime = new DateTime(2026, 6, 12, 16, 30, 0);
-                    h.Latest.Uptime = TimeSpan.FromHours(5.35);
-                    h.Latest.Fans[0].Name = "CPU_FAN";
+                    var options = new Preferences { Language = language };
+                    var h = GalleryHistory(options);
+                    var sample = new LoadSnapshot(h, "RAM ≥ 50%", 5);
                     web.Start("127.0.0.1", port);
-                    web.Publish(h, false);
+                    if (preview)
+                    {
+                        var window = new MainWindow(options, h, "obj/previews/demo.ini");
+                        window.Log.Items.Add(sample);
+                        foreach (var page in new[] { "Overview", "Processes", "LoadLog", "Cpu", "Cooling", "Memory", "Gpu", "Disk", "Network", "Power" })
+                        {
+                            window.Navigate(page);
+                            Render(window.Root, "Desktop" + page + "-" + language, 1130, 959);
+                        }
+                        window.Exiting = true;
+                        window.Close();
+                    }
+                    web.Publish(h, false, new[] { sample }, options);
                     Console.WriteLine(language + " http://127.0.0.1:" + port + "/");
                 }
                 Thread.Sleep(120000);
@@ -98,6 +109,34 @@ internal static class Tests
     }
 
     // Public screenshots use generated readings, never the local sampler or personal settings.
+    static History GalleryHistory(Preferences p)
+    {
+        var h = PresetSamples.Create(p.Find("Gpu"));
+        var s = h.Latest;
+        s.CpuName = "AMD Ryzen 7 7700X"; s.Uptime = TimeSpan.FromHours(5.35);
+        s.LocalTime = new DateTime(2026, 6, 12, 16, 30, 0);
+        s.Cache = 5410652160; s.Threads = 2156; s.Processes = 186;
+        s.Profile = new HardwareProfile(false) { Board = "B650 Gaming", Bios = "F12", Processor = "8C / 16T" };
+        s.Profile.Drives.Add("NVMe SSD   ·   512 GB");
+        foreach (string bank in new[] { "A2", "B2" })
+            s.Profile.Modules.Add(new[] { "DIMM " + bank, "DDR5 UDIMM", "16 GB", "DDR5   6000 MT/s" });
+        s.Gpus[0].Source = s.Gpus[1].Source = "NVIDIA NVML";
+        s.Gpus[0].Location = "PCI 01:00.0"; s.Gpus[1].Location = "PCI 03:00.0";
+        s.Gpus[0].Fan = 56; s.Gpus[0].Clock = 2460;
+        s.Gpus[2].Source = "Windows WDDM"; s.Gpus[2].Temperature = 48;
+        s.Sent = 783643117; s.Received = 5327338973;
+        s.Links.Add(new Link { Name = "Ethernet", Description = "2.5 GbE", Download = s.Download, Upload = s.Upload, Speed = 2500000000, Included = true });
+        s.Fans.Add(new FanSensor { Name = "AIO_PUMP", Hardware = "Super I/O", Rpm = 2140 });
+        s.Fans.Add(new FanSensor { Name = "SYS_FAN1", Hardware = "Super I/O", Rpm = 840 });
+        s.Fans[0].Name = "CPU_FAN"; s.Fans[0].Hardware = "Super I/O"; s.HardwareStatus = "CPU Package";
+        foreach (string name in new[] { "Blender", "Code", "Browser", "Explorer", "Terminal", "Stats" })
+        {
+            int n = s.Apps.Count + 1;
+            s.Apps.Add(new AppUsage { Name = name, Id = 1024 * n, Cpu = 18.5 / (n * n), Ram = 3500000000.0 / n });
+        }
+        return h;
+    }
+
     static void TestLanguages(bool gallery)
     {
         Check(L.Resolve("auto", new System.Globalization.CultureInfo("zh-HK")) == "zh-Hant" &&
@@ -114,29 +153,8 @@ internal static class Tests
                 p.Find("Gpu").Style = TileStyle.Device;
                 p.Save(path);
                 Check(Preferences.Read(path).Language == language, "Language preference");
-                var h = PresetSamples.Create(p.Find("Gpu"));
+                var h = GalleryHistory(p);
                 var s = h.Latest;
-                s.CpuName = "AMD Ryzen 7 7700X"; s.Uptime = TimeSpan.FromHours(5.35);
-                s.LocalTime = new DateTime(2026, 6, 12, 16, 30, 0);
-                s.Cache = 5410652160; s.Threads = 2156; s.Processes = 186;
-                s.Profile = new HardwareProfile(false) { Board = "B650 Gaming", Bios = "F12", Processor = "8C / 16T" };
-                s.Profile.Drives.Add("NVMe SSD   ·   512 GB");
-                foreach (string bank in new[] { "A2", "B2" })
-                    s.Profile.Modules.Add(new[] { "DIMM " + bank, "DDR5 UDIMM", "16 GB", "DDR5   6000 MT/s" });
-                s.Gpus[0].Source = s.Gpus[1].Source = "NVIDIA NVML";
-                s.Gpus[0].Location = "PCI 01:00.0"; s.Gpus[1].Location = "PCI 03:00.0";
-                s.Gpus[0].Fan = 56; s.Gpus[0].Clock = 2460;
-                s.Gpus[2].Source = "Windows WDDM"; s.Gpus[2].Temperature = 48;
-                s.Sent = 783643117; s.Received = 5327338973;
-                s.Links.Add(new Link { Name = "Ethernet", Download = s.Download, Upload = s.Upload, Speed = 2500000000, Included = true });
-                s.Fans.Add(new FanSensor { Name = "AIO_PUMP", Hardware = "Super I/O", Rpm = 2140 });
-                s.Fans.Add(new FanSensor { Name = "SYS_FAN1", Hardware = "Super I/O", Rpm = 840 });
-                s.Fans[0].Name = "CPU_FAN"; s.Fans[0].Hardware = "Super I/O"; s.HardwareStatus = "CPU Package";
-                foreach (string name in new[] { "Blender", "Code", "Browser", "Explorer", "Terminal", "Stats" })
-                {
-                    int n = s.Apps.Count + 1;
-                    s.Apps.Add(new AppUsage { Name = name, Id = 1024 * n, Cpu = 18.5 / (n * n), Ram = 3500000000.0 / n });
-                }
                 var w = new MainWindow(p, h, path);
                 var output = "Demo-" + language + "-";
                 if (gallery && language == "en")
@@ -229,12 +247,18 @@ internal static class Tests
         using (var client = new System.Net.WebClient { Proxy = null, Encoding = System.Text.Encoding.UTF8 })
         {
             web.Start(prefs.WebIp, port);
-            web.Publish(h, true);
-            Check(client.DownloadString(url).Contains("Stats for Windows"), "Embedded dashboard");
+            web.Publish(h, true, new[] { new LoadSnapshot(h, "CPU", 0) });
+            var page = client.DownloadString(url);
+            Check(page.Contains("Stats for Windows") && !page.Contains("/*desktop*/"), "Embedded dashboard");
+            Check(page.Contains("GPU 利用率") && page.Contains(L.T("专用显存")) && page.Contains(Glyph.Svg("Gpu")), "Desktop labels and GPU glyph");
             string json = client.DownloadString(url + "metrics");
+            Check(client.DownloadString(url + "processes").Contains("private-process"), "Read-only processes");
+            Check(client.DownloadString(url + "history").Contains("Trend"), "Snapshot history");
             Check(json.Contains("4060") && json.Contains("\"paused\":true") && !json.Contains("private-process"), "Public metrics only");
             try { web.Start("127.0.0.1", port); using (var other = new Dashboard()) other.Start(prefs.WebIp, port); throw new Exception("Port conflict"); }
             catch (System.Net.Sockets.SocketException) { Check(web.Running, "Port already bound"); }
+            try { client.UploadString(url + "metrics", "POST", "{}"); throw new Exception("Unexpected write"); }
+            catch (System.Net.WebException e) { Check(e.Response != null && ((System.Net.HttpWebResponse)e.Response).StatusCode == System.Net.HttpStatusCode.NotFound, "Reject POST"); }
             try { client.DownloadString(url + "preferences.ini"); throw new Exception("Unexpected route"); }
             catch (System.Net.WebException e) { Check(((System.Net.HttpWebResponse)e.Response).StatusCode == System.Net.HttpStatusCode.NotFound, "Restricted routes"); }
             web.Dispose();

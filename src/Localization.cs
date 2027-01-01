@@ -43,6 +43,13 @@ namespace Stats
             column = Array.IndexOf(Options, language) - 1;
             Culture = CultureInfo.GetCultureInfo(column == 0 ? "zh-CN" : column == 1 ? "zh-TW" : "en-US");
         }
+        internal static Dictionary<string, string[]> DashboardText(string html)
+        {
+            var result = new Dictionary<string, string[]>();
+            foreach (var entry in Catalog)
+                if (html.Contains("'" + entry.Key + "'")) result.Add(entry.Key, entry.Value);
+            return result;
+        }
         internal static string T(string key)
         {
             string[] values;

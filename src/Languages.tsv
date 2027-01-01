@@ -537,3 +537,4 @@ GitHub 下载中断，请稍后重试或从版本说明下载。	GitHub 下載�
 只读面板，随系统采样自动刷新。	唯讀面板，隨系統取樣自動更新。	Read-only dashboard with automatic refresh.
 127.0.0.1 仅限本机。0.0.0.0 监听所有 IPv4 网卡，其他设备请使用本机的局域网 IP。	127.0.0.1 僅限本機。0.0.0.0 監聽所有 IPv4 網卡，其他裝置請使用本機的區域網路 IP。	127.0.0.1 is local only. 0.0.0.0 listens on all IPv4 interfaces. Use this PC’s LAN IP from other devices.
 HTTP 未加密且无需登录。所有能连接此端口的设备均可查看监控数据，请仅在可信网络使用。	HTTP 未加密且無需登入。所有能連線至此連接埠的裝置均可檢視監控資料，請僅在可信網路使用。	Unencrypted HTTP without login. Anyone who can reach this port can view readings. Use only on trusted networks.
+只读共享包含进程名、PID、设备名称和高占用快照。	唯讀分享包含處理程序名稱、PID、裝置名稱及高使用率快照。	Read-only sharing includes process names, PIDs, device names and load snapshots.

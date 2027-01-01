@@ -144,15 +144,15 @@ namespace Stats
             bool record = preferences.RecordLoad && (preferences.CpuLimit + preferences.RamLimit + preferences.GpuLimit > 0);
             bool ring = preferences.Lite && !preferences.Monochrome && memory.Enabled && memory.Style == TileStyle.Ring &&
                 (memory.Data == "Load" || memory.Data == "Used");
-            loop.Configure(light ? Math.Max(2, preferences.Interval) : preferences.Interval, main.Paused, record || ring || main.WantsProcesses || panel.WantsProcesses,
-                !record && panel.WantsProcesses && !main.WantsProcesses ? preferences.Find(panel.CardId).RankingRefresh : 0);
+            loop.Configure(light ? Math.Max(2, preferences.Interval) : preferences.Interval, main.Paused, main.Web.Running || record || ring || main.WantsProcesses || panel.WantsProcesses,
+                !main.Web.Running && !record && panel.WantsProcesses && !main.WantsProcesses ? preferences.Find(panel.CardId).RankingRefresh : 0);
         }
         void OnPreferences() { main.PublishDashboard(); UpdateDemand(); RefreshWidgets(); }
         void OnSample(Reading sample, bool gap)
         {
             history.Add(sample, gap);
-            main.PublishDashboard();
             main.CaptureLoad(gap);
+            main.PublishDashboard();
             if (main.IsVisible && main.WindowState != WindowState.Minimized) main.Refresh();
             RefreshWidgets();
         }

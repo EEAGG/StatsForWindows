@@ -188,7 +188,7 @@ namespace Stats
                     string value = pair[1];
                     switch (pair[0])
                     {
-                        case "WebEnabled": p.WebEnabled = value == "True"; break;
+                        case "WebDetailsEnabled": p.WebEnabled = value == "True"; break;
                         case "WebIp": p.WebIp = value; break;
                         case "WebPort": int.TryParse(value, out p.WebPort); break;
                         case "AutoCheck": p.AutoCheck = value != "False"; break;
@@ -223,7 +223,7 @@ namespace Stats
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             string temp = path + ".tmp";
-            File.WriteAllLines(temp, new[] { "WebIp=" + WebIp, "WebPort=" + WebPort, "WebEnabled=" + WebEnabled, "AutoCheck=" + AutoCheck, "Notified=" + Notified, "Language=" + Language, "Interval=" + Interval, "Range=" + Range, "Tray=" + Tray,
+            File.WriteAllLines(temp, new[] { "WebIp=" + WebIp, "WebPort=" + WebPort, "WebDetailsEnabled=" + WebEnabled, "AutoCheck=" + AutoCheck, "Notified=" + Notified, "Language=" + Language, "Interval=" + Interval, "Range=" + Range, "Tray=" + Tray,
                 "GpuId=" + GpuId, "ToTray=" + ToTray, "StartHidden=" + StartHidden, "Lite=" + Lite,
                 "TaskbarLeft=" + TaskbarLeft, "RecordLoad=" + RecordLoad, "CpuLimit=" + CpuLimit, "RamLimit=" + RamLimit,
                 "GpuLimit=" + GpuLimit, "HoldSeconds=" + HoldSeconds, "KeepCount=" + KeepCount,

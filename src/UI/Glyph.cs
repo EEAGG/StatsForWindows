@@ -10,6 +10,10 @@ namespace Stats.UI
     public sealed class Glyph : FrameworkElement
     {
         static readonly Dictionary<string, Geometry> Paths = new Dictionary<string, Geometry>();
+        internal static string Svg(string key)
+        {
+            return Paths[key].ToString(System.Globalization.CultureInfo.InvariantCulture);
+        }
         static Glyph()
         {
             Add("Bluetooth", "M5 6 L18 17 L12 22 V2 L18 7 L5 18");

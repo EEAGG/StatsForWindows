@@ -3,7 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Sockets;
-using System.Runtime.Serialization.Json;
+using System.Web.Script.Serialization;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -11,29 +11,32 @@ using Stats.Monitoring;
 
 namespace Stats
 {
-    // Only the explicit public fields below cross the network. No process lists,
-    // file paths, adapter addresses, preferences or sensor controls.
     internal sealed class Dashboard : IDisposable
     {
-        [Serializable] sealed class Card
-        {
-            public string name, kind, detail, extra;
-            public double? value, temp;
-            public double?[] trend;
-        }
-        [Serializable] sealed class State
-        {
-            public string lang, time, uptime, down, up, read, write;
-            public bool paused;
-            public Card[] cards;
-            public string[] fans;
-        }
         static readonly Lazy<byte[]> Page = new Lazy<byte[]>(() => {
             using (var stream = typeof(Dashboard).Assembly.GetManifestResourceStream("Stats.Dashboard.html"))
-            using (var buffer = new MemoryStream()) { stream.CopyTo(buffer); return buffer.ToArray(); }
+            using (var reader = new StreamReader(stream))
+            {
+                var html = reader.ReadToEnd();
+                var serializer = new JavaScriptSerializer();
+                var glyphs = "Overview Processes LoadLog Cpu Cooling Memory Gpu Disk Network Power Bluetooth Clock Pause Play Chevron Logo Search Down Up"
+                    .Split(' ').ToDictionary(key => key, UI.Glyph.Svg);
+                var marks = new uint[] { 4318, 4098, 32902, 0 }.ToDictionary(id => id.ToString(),
+                    UI.Ui.MarkPath);
+                return Encoding.UTF8.GetBytes(html.Replace("/*desktop*/{}", serializer.Serialize(new {
+                    glyphs, marks, labels = L.DashboardText(html)
+                })));
+            }
         });
         volatile TcpListener listener;
-        volatile byte[] snapshot = Encoding.UTF8.GetBytes("null");
+        static readonly Lazy<byte[]> Empty = new Lazy<byte[]>(() => Encoding.UTF8.GetBytes("null"));
+        volatile Lazy<byte[]> snapshot = Empty, processes = Empty, archive = Empty;
+        LoadSnapshot[] previousLog;
+        static Lazy<byte[]> Json(Func<object> build)
+        {
+            return new Lazy<byte[]>(() => Encoding.UTF8.GetBytes(
+                new JavaScriptSerializer { MaxJsonLength = 16777216 }.Serialize(build())));
+        }
         int clients;
         public bool Running { get { return listener != null; } }
         public static bool Valid(string ip, int port)
@@ -69,36 +72,72 @@ namespace Stats
             var old = listener;
             listener = null;
             if (old != null) old.Stop();
-            snapshot = Encoding.UTF8.GetBytes("null");
+            snapshot = processes = archive = Empty;
+            previousLog = null;
         }
 
-        public void Publish(History h, bool paused)
+        // Freeze collection membership on the dispatcher. Build each response only
+        // on demand and share its serialized bytes between simultaneous viewers.
+        public void Publish(History h, bool paused, LoadSnapshot[] log = null, Preferences prefs = null)
         {
-            var s = h.Latest;
-            if (!Running || s == null) return;
-            var frames = h.Frames.Skip(Math.Max(0, h.Frames.Count - 60)).ToArray();
-            var cards = new System.Collections.Generic.List<Card>();
-            cards.Add(new Card { name = s.CpuName ?? "CPU", kind = "CPU", value = s.Cpu, temp = s.CpuTemperature,
-                detail = Display.Ghz(s.FrequencyMHz), extra = s.Cores.Length + "T", trend = frames.Select(f => f.Get(Metric.Cpu, null)).ToArray() });
-            cards.Add(new Card { name = L.T("物理内存"), kind = "RAM", value = s.Memory,
-                detail = Display.Bytes(s.RamUsed) + " / " + Display.Bytes(s.RamTotal), trend = frames.Select(f => f.Get(Metric.Memory, null)).ToArray() });
-            foreach (var g in s.Gpus)
-                cards.Add(new Card { name = g.Label(s), kind = "GPU", value = g.Load, temp = g.Temperature,
-                    detail = Display.Bytes(g.MemoryUsed) + " / " + Display.Bytes(g.MemoryTotal), extra = Display.Number(g.Watts,"0.#"," W"),
-                    trend = frames.Select(f => f.Get(Metric.Gpu, g.Id)).ToArray() });
-            foreach (var v in s.Volumes)
-                cards.Add(new Card { name = v.Name, kind = "DISK", value = v.Total > 0 ? (double?)v.Percent : null,
-                    detail = Display.Bytes(v.Used) + " / " + Display.Bytes(v.Total),
-                    trend = frames.Select(f => f.Get(Metric.DiskUsed, null, v.Name)).ToArray() });
-            var state = new State { lang = L.Culture.Name, paused = paused, time = s.LocalTime.ToString("HH:mm:ss"),
-                uptime = Display.Uptime(s.Uptime), down = Display.Rate(s.Download), up = Display.Rate(s.Upload),
-                read = Display.Rate(s.DiskRead), write = Display.Rate(s.DiskWrite), cards = cards.ToArray(),
-                fans = s.Fans.Where(f => f.Rpm.HasValue).Select(f => f.Name + "   " + Display.Number(f.Rpm, "0", " RPM")).ToArray() };
-            using (var buffer = new MemoryStream())
+            if (!Running) return;
+            if (previousLog == null || !previousLog.SequenceEqual(log ?? new LoadSnapshot[0]))
             {
-                new DataContractJsonSerializer(typeof(State)).WriteObject(buffer, state);
-                snapshot = buffer.ToArray();
+                previousLog = log ?? new LoadSnapshot[0];
+                archive = Json(() => log ?? new LoadSnapshot[0]);
             }
+            var s = h.Latest;
+            if (s == null) return;
+            var frames = h.Frames.ToArray();
+            var primary = h.CardId;
+            var lang = L.Culture.Name;
+            var module = prefs == null ? null : prefs.Find("Gpu");
+            var colors = s.Gpus.Select((g, i) => module == null ? null : module.Cards.ColorFor(g, i, module.Tint)).ToArray();
+            int initialRange = h.Range, keep = prefs == null ? 0 : prefs.KeepCount;
+            var fanCategories = s.Fans.Select(f => f.Category).ToArray();
+            var fanStates = s.Fans.Select(f => MainWindow.FanState(f, paused)).ToArray();
+            var labels = s.Gpus.Select(g => g.Label(s)).ToArray();
+            var devices = BluetoothMeter.Devices ?? new BluetoothMeter.Device[0];
+            // Capture localized values before another display language can be selected.
+            var other = L.T("其他已用");
+            var uptime = Display.Uptime(s.Uptime);
+            var remaining = s.RemainingSeconds.HasValue ? Display.Uptime(TimeSpan.FromSeconds(s.RemainingSeconds.Value)) : Display.Missing;
+            processes = Json(() => new {
+                apps = s.Apps.Select(a => new { a.Id, a.Name, a.Cpu, a.Ram, color = UI.ProcessTable.Accent(a.Name) }),
+                slices = UI.MemoryChart.Split(s, other).Select(x => new { x.Name, x.Bytes, x.Percent, x.Color })
+            });
+            snapshot = Json(() => {
+                Func<Metric,string,double?[]> series = (metric,id) => frames.Select(f => {
+                    double? n = f.Get(metric, id);
+                    return n.HasValue ? (double?)Math.Round(n.Value, 2) : null;
+                }).ToArray();
+                var p = s.Profile;
+                return new {
+                    lang, initialRange, keep, windows = Environment.OSVersion.Version.Build >= 22000 ? "Windows 11" : "Windows 10",
+                    boot = s.LocalTime.Subtract(s.Uptime).ToString("yyyy-MM-dd HH:mm"),
+                    remaining, date = s.LocalTime.ToString("yyyy-MM-dd"), paused, time = s.LocalTime.ToString("HH:mm:ss"), uptime,
+                    s.CpuName, s.Cpu, s.CpuKernel, s.CpuUser, s.CpuTemperature, s.FrequencyMHz, s.Cores,
+                    s.Memory, s.RamUsed, s.RamTotal, s.RamAvailable, s.Cache, s.Commit, s.CommitLimit,
+                    s.Processes, s.Threads, s.Handles, s.TemperatureSource, s.HardwareStatus,
+                    s.DiskBusy, s.DiskRead, s.DiskWrite, s.Download, s.Upload, s.Received, s.Sent,
+                    s.Power, s.HasBattery, s.Charge, s.RemainingSeconds, s.Charging, s.Saving,
+                    board = p == null ? null : p.Board, bios = p == null ? null : p.Bios, cpuInfo = p == null ? null : p.Processor,
+                    modules = p == null ? null : p.Modules, drives = p == null ? null : p.Drives,
+                    ages = frames.Select(f => Math.Round(s.Time - f.Time, 2)), gaps = frames.Select(f => f.BreakBefore),
+                    trends = new[] { Metric.Cpu, Metric.Memory, Metric.CpuTemperature, Metric.Disk, Metric.Read,
+                        Metric.Write, Metric.Download, Metric.Upload, Metric.Charge, Metric.FanRpm, Metric.Frequency,
+                        Metric.User, Metric.Kernel, Metric.Commit }.ToDictionary(m => m.ToString(), m => series(m, null)),
+                    gpus = s.Gpus.Select((g, i) => new { g.Id, color = colors[i], name = labels[i], g.Caption, g.Name, g.Location, g.Source, g.Vendor,
+                        main = g.Id == primary, g.Load, g.Temperature, g.Watts, g.Clock, g.Fan, g.MemoryUsed, g.MemoryTotal,
+                        load = series(Metric.Gpu,g.Id), temp = series(Metric.GpuTemperature,g.Id),
+                        watts = series(Metric.Watts,g.Id), vram = series(Metric.Vram,g.Id) }),
+                    volumes = s.Volumes.Select(v => new { v.Name, v.Format, v.Total, v.Free, v.Used,
+                        trend = frames.Select(f => f.Get(Metric.DiskUsed,null,v.Name)) }),
+                    links = s.Links.Select(l => new { l.Name, l.Description, l.Included, l.Speed, l.Download, l.Upload }),
+                    fans = s.Fans.Select((f,i) => new { state = fanStates[i], board = f.GpuId == null, f.CanControl, Category = fanCategories[i], f.Hardware, f.Name, f.Rpm, f.Percent, f.Temperature, f.Target, f.ExternalManual, f.RestorePending }),
+                    bluetooth = devices.Select(b => new { b.Name, b.Level })
+                };
+            });
         }
 
         async void Accept(TcpListener server)
@@ -146,9 +185,12 @@ namespace Stats
                 string suffix = endpoint.Port == 80 ? "" : ":" + endpoint.Port;
                 bool valid = host == endpoint.Address + suffix || (IPAddress.IsLoopback(endpoint.Address) && host == "localhost" + suffix);
                 bool page = lines[0] == "GET / HTTP/1.1";
-                bool ok = valid && (page || lines[0] == "GET /metrics HTTP/1.1");
+                var source = page ? Page : lines[0] == "GET /metrics HTTP/1.1" ? snapshot :
+                    lines[0] == "GET /processes HTTP/1.1" ? processes : lines[0] == "GET /history HTTP/1.1" ? archive : null;
+                bool ok = valid && source != null;
                 if (listener != server) return;
-                var data = ok ? (page ? Page.Value : snapshot) : new byte[0];
+                var data = ok ? source.Value : new byte[0];
+                if (listener != server) return;
                 var header = Encoding.ASCII.GetBytes("HTTP/1.1 " + (ok ? "200 OK" : "404 Not Found") +
                     "\r\nConnection: close\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nContent-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'\r\nContent-Type: " +
                     (page ? "text/html" : "application/json") + "; charset=utf-8\r\nContent-Length: " + data.Length + "\r\n\r\n");
@@ -156,6 +198,7 @@ namespace Stats
                 await stream.WriteAsync(data, 0, data.Length).ConfigureAwait(false);
             }
             catch (IOException) { }
+            catch (ArgumentException) { }
             catch (SocketException) { }
             catch (InvalidOperationException) { }
             finally { Interlocked.Decrement(ref clients); }

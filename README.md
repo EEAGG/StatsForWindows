@@ -4,7 +4,7 @@
 
 在 Windows 任务栏上同时查看每张显卡的负载、CPU 温度、内存和网速。支持 Windows 10 / 11 x64。
 
-**[下载 v1.10.0 便携版](https://github.com/EEAGG/StatsForWindows/releases/download/v1.10.0/Stats-1.10.0-x64.zip)**　·　[版本说明与校验值](https://github.com/EEAGG/StatsForWindows/releases/tag/v1.10.0)　·　[从源码构建](#从源码构建)
+**[下载 v1.11.0 便携版](https://github.com/EEAGG/StatsForWindows/releases/download/v1.11.0/Stats-1.11.0-x64.zip)**　·　[版本说明与校验值](https://github.com/EEAGG/StatsForWindows/releases/tag/v1.11.0)　·　[从源码构建](#从源码构建)
 
 ![深色与浅色任务栏](docs/images/Taskbar.png)
 
@@ -76,9 +76,18 @@
 
 ![高占用记录与内存分布](docs/images/zh-Hans/History.png)
 
-## 浏览器监控 · v1.10.0
+## 浏览器监控 · v1.11.0
 
-在 **设置 → 浏览器** 选择本机 IPv4 和端口，开启浏览器监控。默认关闭，默认地址为 `http://127.0.0.1:8765/`。更改后点击「应用」。局域网访问请选择对应网卡 IP，`0.0.0.0` 监听所有 IPv4 网卡。网页只读，不显示进程名或历史快照。HTTP 无加密、无登录，请仅在可信网络使用。
+在 **设置 → 浏览器** 选择本机 IPv4 和端口，开启浏览器监控。默认关闭，默认地址为 `http://127.0.0.1:8765/`。更改后点击「应用」。局域网访问请选择对应网卡 IP，`0.0.0.0` 监听所有 IPv4 网卡。网页支持多卡对比、进程排行和高占用快照回看。可访问页面的人能看到进程名、PID、设备名及历史记录。网页只读，无法修改设置、调速或清空记录。从旧版升级后需手动重新开启，原 IP 和端口保留。HTTP 无加密、无登录，请仅在可信网络使用。
+
+<details>
+<summary>查看系统概览与高占用快照（模拟数据）</summary>
+
+![网页监控中的系统概览](docs/images/zh-Hans/WebOverview.jpg)
+
+![高占用快照与触发前 30 秒的趋势](docs/images/zh-Hans/WebHistory.jpg)
+
+</details>
 
 <details>
 <summary>查看浏览器监控设置</summary>
@@ -89,7 +98,7 @@
 
 ## 更新与 GitHub（v1.8.0 起）
 
-从 v1.7.0 或更早版本升级时，请先退出 Stats，手动下载并解压 v1.10.0。之后即可在应用内升级。
+从 v1.7.0 或更早版本升级时，请先退出 Stats，手动下载并解压 v1.11.0。之后即可在应用内升级。
 
 ![更新设置](docs/images/Updates-zh-Hans.png)
 
@@ -200,4 +209,4 @@
 
 测试不会向真实风扇发送调速命令。`-Preview` 生成 `obj\previews\Card-*.png` 等预览。`CoolingSimulation.png` 使用模拟数据。其他预览可能包含本机进程名、PID 和网卡信息，请在分享前检查。
 
-`-Package` 沿用 `dist\Stats-1.1-x64\Stats.exe` 作为本地启动路径。使用 `-Package -Versioned` 或原路径的程序正在运行时，新版单独放在 `dist\Stats-1.10.0-x64\Stats.exe`。两种情况均生成 `dist\Stats-1.10.0-x64.zip`，包内包含程序、本文和第三方许可证。
+`-Package` 沿用 `dist\Stats-1.1-x64\Stats.exe` 作为本地启动路径。使用 `-Package -Versioned` 或原路径的程序正在运行时，新版单独放在 `dist\Stats-1.11.0-x64\Stats.exe`。两种情况均生成 `dist\Stats-1.11.0-x64.zip`，包内包含程序、本文和第三方许可证。
